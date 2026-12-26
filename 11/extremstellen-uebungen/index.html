@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Übungs-Portal: Extrempunkte ganzrationaler Funktionen</title>
+    
+    <!-- Tailwind CSS v4 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons für modernes Interface-Design -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- KaTeX für blitzschnelles und fehlerfreies Rendern mathematischer Formeln -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <!-- KaTeX Auto-Render Extension für reibungslose automatische Erkennung -->
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+    <style>
+        .katex { font-size: 1.05em; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        input[type="range"]::-webkit-slider-thumb {
+            background: #4f46e5;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Header mit edlem Lehrer-Branding -->
+    <header class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white shadow-xl border-b border-indigo-500/20">
+        <div class="max-w-6xl mx-auto px-6 py-6">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full flex items-center gap-1.5">
+                            <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i> Mathe Oberstufe // Klasse 11
+                        </span>
+                        <span class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full">
+                            Fokus: Übung & Anwendung
+                        </span>
+                    </div>
+                    <h1 class="text-2xl md:text-3xl font-black tracking-tight bg-gradient-to-r from-white via-indigo-100 to-indigo-300 bg-clip-text text-transparent">
+                        Extrempunkte-Meisterschaft
+                    </h1>
+                    <p class="text-slate-300 mt-1 max-w-2xl text-xs md:text-sm">
+                        Löse interaktive Aufgaben auf 3 Niveaustufen und überprüfe deine Rechnungen live im Echtzeit-Kurvenlabor!
+                    </p>
+                </div>
+                <div class="flex items-center gap-3 bg-slate-800/60 p-3 rounded-xl border border-slate-700/50 backdrop-blur-sm shrink-0 md:self-center">
+                    <div class="p-2 bg-indigo-600/20 rounded-lg text-indigo-400">
+                        <i data-lucide="trophy" class="w-6 h-6 animate-pulse"></i>
+                    </div>
+                    <div>
+                        <p class="text-[10px] text-slate-400 font-medium">Gesamtfortschritt</p>
+                        <p id="overall-progress" class="text-sm font-bold text-slate-100">0% absolviert</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 flex space-x-1 overflow-x-auto scrollbar-none">
+            <button onclick="switchTab('spickzettel')" id="tab-spickzettel" class="tab-btn py-4 px-5 font-semibold text-sm border-b-2 border-indigo-600 text-indigo-600 flex items-center gap-2 transition-all whitespace-nowrap">
+                <i data-lucide="book-open" class="w-4 h-4"></i> 1. Spickzettel (Theorie-Quickie)
+            </button>
+            <button onclick="switchTab('uebung')" id="tab-uebung" class="tab-btn py-4 px-5 font-semibold text-sm border-b-2 border-transparent text-slate-500 hover:text-indigo-600 hover:border-slate-300 flex items-center gap-2 transition-all whitespace-nowrap">
+                <i data-lucide="swords" class="w-4 h-4"></i> 2. Die Übungs-Arena
+            </button>
+            <button onclick="switchTab('sandbox')" id="tab-sandbox" class="tab-btn py-4 px-5 font-semibold text-sm border-b-2 border-transparent text-slate-500 hover:text-indigo-600 hover:border-slate-300 flex items-center gap-2 transition-all whitespace-nowrap">
+                <i data-lucide="sliders" class="w-4 h-4"></i> 3. Echtzeit-Kurvenlabor
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hauptinhalt -->
+    <main class="max-w-6xl mx-auto px-4 py-8 flex-grow w-full">
+
+        <!-- ==================== TAB 1: SPICKZETTEL (KOMPAKT) ==================== -->
+        <section id="content-spickzettel" class="tab-content active space-y-6 animate-fadeIn">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80">
+                <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2 mb-4">
+                    <span class="p-1.5 bg-indigo-50 text-indigo-600 rounded-lg"><i data-lucide="zap" class="w-5 h-5"></i></span>
+                    Kompaktes Regelwerk für Extremstellen
+                </h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Notwendiges Kriterium -->
+                    <div class="bg-amber-50/70 border border-amber-200 p-5 rounded-xl space-y-2">
+                        <div class="flex items-center gap-2 text-amber-800 font-bold text-sm">
+                            <i data-lucide="search" class="w-4 h-4"></i> 1. Notwendige Bedingung (Die Kandidatensuche)
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Damit an einer differenzierbaren Stelle $x_0$ ein Hügel oder Tal liegen kann, muss die Steigung dort waagerecht sein:
+                        </p>
+                        <div class="bg-white px-3 py-2 rounded-lg border border-amber-200/60 inline-block text-indigo-900 font-bold">
+                            $f'(x_0) = 0$
+                        </div>
+                        <p class="text-[11px] text-amber-900 italic font-medium">
+                            Achtung: Dies ist nur ein Verdacht! (z. B. hat auch ein Terrassenpunkt eine waagerechte Tangente, ist aber kein Extrempunkt).
+                        </p>
+                    </div>
+
+                    <!-- Hinreichendes Kriterium -->
+                    <div class="bg-emerald-50/70 border border-emerald-200 p-5 rounded-xl space-y-2">
+                        <div class="flex items-center gap-2 text-emerald-800 font-bold text-sm">
+                            <i data-lucide="check-circle" class="w-4 h-4"></i> 2. Hinreichende Bedingung (Der VZW-Nachweis)
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Wir betrachten die Steigung knapp links und rechts von $x_0$:
+                        </p>
+                        <ul class="text-[11px] text-slate-700 space-y-1.5 pl-4 list-disc">
+                            <li><strong>VZW von $+$ nach $-$:</strong> Graph steigt erst, wird flach, fällt dann $\implies$ <strong>Hochpunkt (HP)</strong></li>
+                            <li><strong>VZW von $-$ nach $+$:</strong> Graph fällt erst, wird flach, steigt dann $\implies$ <strong>Tiefpunkt (TP)</strong></li>
+                            <li><strong>Kein VZW (z. B. $+$ zu $+$):</strong> Graph wird kurz flach, steigt dann weiter $\implies$ <strong>Terrassenpunkt (TEP)</strong></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="mt-6 p-4 bg-slate-900 text-slate-100 rounded-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <span class="p-2 bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 rounded-lg shrink-0">
+                            <i data-lucide="info" class="w-5 h-5"></i>
+                        </span>
+                        <div>
+                            <p class="text-xs font-semibold text-slate-200">Wichtig für Koordinaten:</p>
+                            <p class="text-[11px] text-slate-400 leading-relaxed">
+                                Die $x$-Koordinate setzt du immer in die <span class="text-indigo-300 font-bold">Ausgangsfunktion $f(x)$</span> ein, um den $y$-Wert zu berechnen. $f'(x_0)$ ist ja ohnehin $0$!
+                            </p>
+                        </div>
+                    </div>
+                    <button onclick="switchTab('uebung')" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-lg transition-colors flex items-center gap-1.5 self-start md:self-auto">
+                        Direkt zur Übungs-Arena <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: DIE ÜBUNGS-ARENA ==================== -->
+        <section id="content-uebung" class="tab-content space-y-6 animate-fadeIn">
+            
+            <!-- Fortschritts-Tracker für Aufgaben -->
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-2">
+                    <span class="p-1.5 bg-indigo-50 text-indigo-600 rounded-lg"><i data-lucide="award" class="w-4 h-4"></i></span>
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Übungsfortschritt</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="flex gap-1.5" id="arena-badges">
+                        <span id="badge-lvl1" class="px-2.5 py-1 bg-slate-100 text-slate-400 text-[10px] font-bold rounded-md border border-slate-200 flex items-center gap-1">Level 1: Grundlagen</span>
+                        <span id="badge-lvl2" class="px-2.5 py-1 bg-slate-100 text-slate-400 text-[10px] font-bold rounded-md border border-slate-200 flex items-center gap-1">Level 2: Rechenprofi</span>
+                        <span id="badge-lvl3" class="px-2.5 py-1 bg-slate-100 text-slate-400 text-[10px] font-bold rounded-md border border-slate-200 flex items-center gap-1">Level 3: Experte</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NIVEAU 1: GRUNDLAGEN (ANSCHAUEN & ERKENNEN) -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80 space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <div class="flex items-center gap-2.5">
+                        <span class="px-2 py-1 bg-emerald-50 text-emerald-700 text-[10px] font-extrabold uppercase rounded border border-emerald-200">Niveau 1</span>
+                        <h3 class="font-bold text-slate-900 text-base">Grundlagen: Steckbriefe & VZW-Bedeutung</h3>
+                    </div>
+                    <span id="score-lvl1" class="text-xs text-slate-500 font-bold">Erledigt: 0/2</span>
+                </div>
+                <p class="text-xs text-slate-500 leading-relaxed">Analysiere das Verhalten der Ableitung $f'$ und entscheide rein logisch, welcher Extrempunkt-Typ vorliegt.</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Aufgabe 1.1 -->
+                    <div class="p-4 border border-slate-200 rounded-xl space-y-3 bg-slate-50/50" id="box-1-1">
+                        <div class="flex items-center gap-2">
+                            <span class="w-5 h-5 bg-indigo-100 text-indigo-700 rounded-full flex items-center justify-center font-bold text-xs">1</span>
+                            <span class="font-bold text-xs text-slate-800">Aufgabe: Steigungsschwenk</span>
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            An der Stelle $x = 2$ gilt $f'(2) = 0$. <br>Für $x < 2$ ist $f'(x) < 0$ und für $x > 2$ ist $f'(x) > 0$.<br>
+                            <strong>Welcher Punkt liegt vor?</strong>
+                        </p>
+                        <div class="grid grid-cols-3 gap-2 text-xs">
+                            <button onclick="checkLvl1(1, 'HP')" class="btn-1-1 p-2 border border-slate-200 hover:border-indigo-500 hover:bg-white rounded transition-all font-semibold cursor-pointer">HP</button>
+                            <button onclick="checkLvl1(1, 'TP')" class="btn-1-1 p-2 border border-slate-200 hover:border-indigo-500 hover:bg-white rounded transition-all font-semibold cursor-pointer">TP</button>
+                            <button onclick="checkLvl1(1, 'TEP')" class="btn-1-1 p-2 border border-slate-200 hover:border-indigo-500 hover:bg-white rounded transition-all font-semibold cursor-pointer">TEP</button>
+                        </div>
+                        <p id="feedback-1-1" class="text-[11px] font-semibold hidden"></p>
+                    </div>
+
+                    <!-- Aufgabe 1.2 -->
+                    <div class="p-4 border border-slate-200 rounded-xl space-y-3 bg-slate-50/50" id="box-1-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-5 h-5 bg-indigo-100 text-indigo-700 rounded-full flex items-center justify-center font-bold text-xs">2</span>
+                            <span class="font-bold text-xs text-slate-800">Aufgabe: Monotoniefluss</span>
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            An der Stelle $x = -1$ gilt $f'(-1) = 0$. <br>Für alle Werte knapp links und rechts davon ist $f'(x) > 0$.<br>
+                            <strong>Welcher Punkt liegt vor?</strong>
+                        </p>
+                        <div class="grid grid-cols-3 gap-2 text-xs">
+                            <button onclick="checkLvl1(2, 'HP')" class="btn-1-2 p-2 border border-slate-200 hover:border-indigo-500 hover:bg-white rounded transition-all font-semibold cursor-pointer">HP</button>
+                            <button onclick="checkLvl1(2, 'TP')" class="btn-1-2 p-2 border border-slate-200 hover:border-indigo-500 hover:bg-white rounded transition-all font-semibold cursor-pointer">TP</button>
+                            <button onclick="checkLvl1(2, 'TEP')" class="btn-1-2 p-2 border border-slate-200 hover:border-indigo-500 hover:bg-white rounded transition-all font-semibold cursor-pointer">TEP</button>
+                        </div>
+                        <p id="feedback-1-2" class="text-[11px] font-semibold hidden"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NIVEAU 2: RECHENPROFI (INTERAKTIVER SCHRITT-RECHNER) -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80 space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <div class="flex items-center gap-2.5">
+                        <span class="px-2 py-1 bg-amber-50 text-amber-700 text-[10px] font-extrabold uppercase rounded border border-amber-200">Niveau 2</span>
+                        <h3 class="font-bold text-slate-900 text-base">Rechenprofi: Geführter rechnerischer Nachweis</h3>
+                    </div>
+                    <span id="score-lvl2" class="text-xs text-slate-500 font-bold">Fortschritt: Schritt 1/4</span>
+                </div>
+                
+                <div class="p-4 bg-indigo-50/50 rounded-xl border border-indigo-100 space-y-1.5">
+                    <p class="text-xs text-slate-700"><strong>Übungsaufgabe:</strong> Führe den vollständigen Extrempunkt-Nachweis für die Parabel:</p>
+                    <p class="font-semibold text-sm text-indigo-900">$f(x) = x^2 - 6x + 5$</p>
+                </div>
+
+                <!-- Dynamisches Schritt-Formular -->
+                <div class="border border-slate-200 rounded-xl p-5 bg-slate-50/30" id="step-solver-container">
+                    
+                    <!-- Schritt 1: Ableitung bilden -->
+                    <div id="step-1" class="space-y-3">
+                        <div class="flex items-center gap-1.5 text-xs font-bold text-slate-700">
+                            <span class="px-2 py-0.5 bg-slate-200 rounded">Schritt 1</span>
+                            <span>Bilde die korrekte Ableitung $f'(x)$:</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                            <button onclick="checkStep(1, 'wrong')" class="text-left p-3 border border-slate-200 bg-white hover:border-indigo-500 rounded transition-all cursor-pointer">$f'(x) = 2x + 5$</button>
+                            <button onclick="checkStep(1, 'correct')" class="text-left p-3 border border-slate-200 bg-white hover:border-indigo-500 rounded transition-all cursor-pointer">$f'(x) = 2x - 6$</button>
+                        </div>
+                    </div>
+
+                    <!-- Schritt 2: Nullstelle bestimmen (wird dynamisch per JS freigeschaltet) -->
+                    <div id="step-2" class="space-y-3 hidden">
+                        <div class="flex items-center gap-1.5 text-xs font-bold text-slate-700">
+                            <span class="px-2 py-0.5 bg-indigo-200 text-indigo-800 rounded">Schritt 2</span>
+                            <span>Setze $f'(x) = 0$. Welches ist die potentielle Extremstelle?</span>
+                        </div>
+                        <div class="flex gap-2 max-w-xs">
+                            <input type="number" id="step2-input" placeholder="Wert für x" class="p-2 border border-slate-300 rounded text-xs w-full focus:ring-1 focus:ring-indigo-500 focus:outline-none">
+                            <button onclick="checkStep(2)" class="px-4 py-2 bg-indigo-600 text-white font-bold text-xs rounded hover:bg-indigo-500 transition-colors cursor-pointer">Prüfen</button>
+                        </div>
+                        <p class="text-[10px] text-slate-400 font-medium">Rechnung: $2x - 6 = 0 \implies \dots$</p>
+                    </div>
+
+                    <!-- Schritt 3: VZW prüfen -->
+                    <div id="step-3" class="space-y-3 hidden">
+                        <div class="flex items-center gap-1.5 text-xs font-bold text-slate-700">
+                            <span class="px-2 py-0.5 bg-indigo-200 text-indigo-800 rounded">Schritt 3</span>
+                            <span>Untersuche das Monotonieverhalten an deiner Stelle:</span>
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Setze einen Testwert kleiner als deine Stelle (z. B. $x = 2$) und einen Wert größer (z. B. $x = 4$) in die Ableitung ein.<br>
+                            <strong>Wie ändert sich das Vorzeichen (VZW) an der Stelle?</strong>
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                            <button onclick="checkStep(3, 'hp')" class="text-left p-2.5 border border-slate-200 bg-white hover:border-indigo-500 rounded transition-all cursor-pointer">VZW von $(+)$ nach $(-)$ $\implies$ HP</button>
+                            <button onclick="checkStep(3, 'tp')" class="text-left p-2.5 border border-slate-200 bg-white hover:border-indigo-500 rounded transition-all cursor-pointer">VZW von $(-)$ nach $(+)$ $\implies$ TP</button>
+                            <button onclick="checkStep(3, 'tep')" class="text-left p-2.5 border border-slate-200 bg-white hover:border-indigo-500 rounded transition-all cursor-pointer">Kein VZW $\implies$ TEP</button>
+                        </div>
+                    </div>
+
+                    <!-- Schritt 4: y-Wert bestimmen -->
+                    <div id="step-4" class="space-y-3 hidden">
+                        <div class="flex items-center gap-1.5 text-xs font-bold text-slate-700">
+                            <span class="px-2 py-0.5 bg-indigo-200 text-indigo-800 rounded">Schritt 4</span>
+                            <span>Berechne den korrekten $y$-Wert des Extrempunkts:</span>
+                        </div>
+                        <p class="text-xs text-slate-600">Rechne sorgfältig im Kopf oder auf dem Papier. (Einsetzen in die Originalfunktion!)</p>
+                        <div class="flex gap-2 max-w-xs">
+                            <input type="number" id="step4-input" placeholder="Wert für y" class="p-2 border border-slate-300 rounded text-xs w-full focus:ring-1 focus:ring-indigo-500 focus:outline-none">
+                            <button onclick="checkStep(4)" class="px-4 py-2 bg-indigo-600 text-white font-bold text-xs rounded hover:bg-indigo-500 transition-colors cursor-pointer">Abschließen</button>
+                        </div>
+                    </div>
+
+                    <p id="feedback-solver" class="mt-4 p-3 rounded-xl text-xs font-semibold hidden"></p>
+                </div>
+            </div>
+
+            <!-- NIVEAU 3: EXPERTE (KLAUSUR-HACKS / PARAMETER-KNACKER) -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80 space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <div class="flex items-center gap-2.5">
+                        <span class="px-2 py-1 bg-rose-50 text-rose-700 text-[10px] font-extrabold uppercase rounded border border-rose-200">Niveau 3</span>
+                        <h3 class="font-bold text-slate-900 text-base">Klausur-Hacks: Parameter & Logikrätsel</h3>
+                    </div>
+                    <span id="score-lvl3" class="text-xs text-slate-500 font-bold">Erledigt: 0/2</span>
+                </div>
+                <p class="text-xs text-slate-500 leading-relaxed">Hier musst du deine mathematische Logik für Fortgeschrittene unter Beweis stellen. Perfekt für das obere Notenspektrum!</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Aufgabe 3.1 -->
+                    <div class="p-4 border border-slate-200 rounded-xl space-y-3 bg-slate-50/50" id="box-3-1">
+                        <div class="flex items-center gap-2">
+                            <span class="w-5 h-5 bg-indigo-100 text-indigo-700 rounded-full flex items-center justify-center font-bold text-xs">1</span>
+                            <span class="font-bold text-xs text-slate-800">Aufgabe: Parameter-Knacker</span>
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Gegeben ist die Schar $f(x) = x^3 + c \cdot x$. <br>
+                            <strong>Für welche Werte des Parameters $c$ besitzt der Graph der Funktion überhaupt KEINE Extrempunkte?</strong>
+                        </p>
+                        <div class="grid grid-cols-1 gap-2 text-xs">
+                            <button onclick="checkLvl3(1, 'a')" class="btn-3-1 text-left p-2.5 border border-slate-200 bg-white hover:border-indigo-500 rounded transition-all cursor-pointer">A: Nur für $c < 0$</button>
+                            <button onclick="checkLvl3(1, 'b')" class="btn-3-1 text-left p-2.5 border border-slate-200 bg-white hover:border-indigo-500 rounded transition-all cursor-pointer">B: Für alle $c \ge 0$</button>
+                            <button onclick="checkLvl3(1, 'c')" class="btn-3-1 text-left p-2.5 border border-slate-200 bg-white hover:border-indigo-500 rounded transition-all cursor-pointer">C: Für alle reellen Werte von $c$</button>
+                        </div>
+                        <p id="feedback-3-1" class="text-[11px] font-semibold hidden leading-relaxed"></p>
+                    </div>
+
+                    <!-- Aufgabe 3.2 -->
+                    <div class="p-4 border border-slate-200 rounded-xl space-y-3 bg-slate-50/50" id="box-3-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-5 h-5 bg-indigo-100 text-indigo-700 rounded-full flex items-center justify-center font-bold text-xs">2</span>
+                            <span class="font-bold text-xs text-slate-800">Aufgabe: Globalitäts-Rätsel</span>
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Ein Schüler behauptet: <em>"Ein lokaler Tiefpunkt einer ganzrationalen Funktion ist immer auch ein globaler Tiefpunkt, sobald der Grad der Funktion gerade ist."</em><br>
+                            <strong>Hat der Schüler recht?</strong>
+                        </p>
+                        <div class="grid grid-cols-1 gap-2 text-xs">
+                            <button onclick="checkLvl3(2, 'a')" class="btn-3-2 text-left p-2.5 border border-slate-200 bg-white hover:border-indigo-500 rounded transition-all cursor-pointer">Ja, das gilt bei allen geraden Graden.</button>
+                            <button onclick="checkLvl3(2, 'b')" class="btn-3-2 text-left p-2.5 border border-slate-200 bg-white hover:border-indigo-500 rounded transition-all cursor-pointer">Nein, denn es könnte z. B. bei Grad 4 zwei Tiefpunkte auf unterschiedlicher Höhe geben.</button>
+                        </div>
+                        <p id="feedback-3-2" class="text-[11px] font-semibold hidden leading-relaxed"></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: ECHTZEIT-LABOR (SANDBOX) ==================== -->
+        <section id="content-sandbox" class="tab-content space-y-8 animate-fadeIn">
+            
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-900 flex items-center gap-2">
+                            <span class="p-1.5 bg-indigo-50 text-indigo-600 rounded-lg"><i data-lucide="sliders" class="w-5 h-5"></i></span>
+                            Echtzeit-Kurvenlabor
+                        </h2>
+                        <p class="text-slate-500 text-xs mt-0.5">Gib deine Parameter ein und simuliere die Monotonieberechnung live! Perfekt zum Abgleichen deiner Rechenhausaufgaben.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-medium text-slate-500">Preset wählen:</span>
+                        <button onclick="applyPreset(1)" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded text-xs transition-colors cursor-pointer">2 Extrema</button>
+                        <button onclick="applyPreset(2)" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded text-xs transition-colors cursor-pointer">Sattelpunkt</button>
+                        <button onclick="applyPreset(3)" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded text-xs transition-colors cursor-pointer">Keine Extrema</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                    <!-- Kontroll-Parameter -->
+                    <div class="lg:col-span-4 bg-slate-50 p-5 rounded-2xl border border-slate-200/60 space-y-6">
+                        <h3 class="font-bold text-slate-800 text-xs uppercase tracking-wider border-b border-slate-200 pb-2">Graphen-Parameter</h3>
+                        
+                        <!-- Slider a -->
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs font-medium text-slate-600">
+                                <span>Parameter $a$ ($x^3$):</span>
+                                <span id="val-a" class="font-mono bg-indigo-100 text-indigo-800 px-1.5 rounded font-bold"></span>
+                            </div>
+                            <input id="slider-a" type="range" min="-1" max="1" step="0.1" value="0.3" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600" oninput="updatePlot()">
+                        </div>
+
+                        <!-- Slider b -->
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs font-medium text-slate-600">
+                                <span>Parameter $b$ ($x^2$):</span>
+                                <span id="val-b" class="font-mono bg-indigo-100 text-indigo-800 px-1.5 rounded font-bold"></span>
+                            </div>
+                            <input id="slider-b" type="range" min="-3" max="3" step="0.2" value="-0.9" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600" oninput="updatePlot()">
+                        </div>
+
+                        <!-- Slider c -->
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs font-medium text-slate-600">
+                                <span>Parameter $c$ ($x$):</span>
+                                <span id="val-c" class="font-mono bg-indigo-100 text-indigo-800 px-1.5 rounded font-bold"></span>
+                            </div>
+                            <input id="slider-c" type="range" min="-4" max="4" step="0.2" value="0" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600" oninput="updatePlot()">
+                        </div>
+
+                        <!-- Slider d -->
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs font-medium text-slate-600">
+                                <span>Parameter $d$ ($y$-Schnitt):</span>
+                                <span id="val-d" class="font-mono bg-indigo-100 text-indigo-800 px-1.5 rounded font-bold"></span>
+                            </div>
+                            <input id="slider-d" type="range" min="-5" max="5" step="0.5" value="2" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600" oninput="updatePlot()">
+                        </div>
+
+                        <!-- Funktionsgleichung Live-Ansicht -->
+                        <div class="p-3 bg-white border border-slate-200 rounded-xl space-y-2">
+                            <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Aktuelle Gleichung:</p>
+                            <div id="math-live-equation" class="text-xs overflow-x-auto py-1 scrollbar-none font-semibold text-indigo-900"></div>
+                            <div id="math-live-derivative" class="text-xs overflow-x-auto py-1 scrollbar-none font-semibold text-rose-800"></div>
+                        </div>
+
+                        <!-- Checkboxen zur Darstellung -->
+                        <div class="space-y-2 pt-2 border-t border-slate-200">
+                            <label class="flex items-center gap-2.5 text-xs text-slate-600 cursor-pointer">
+                                <input type="checkbox" id="show-derivative" checked class="w-4 h-4 text-indigo-600 border-slate-300 rounded focus:ring-indigo-500" onchange="updatePlot()">
+                                <span>1. Ableitungsfunktion $f'(x)$ zeichnen</span>
+                            </label>
+                            <label class="flex items-center gap-2.5 text-xs text-slate-600 cursor-pointer">
+                                <input type="checkbox" id="show-tangents" checked class="w-4 h-4 text-indigo-600 border-slate-300 rounded focus:ring-indigo-500" onchange="updatePlot()">
+                                <span>Interaktive Tangente zeigen (Hover)</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Canvas Plotter -->
+                    <div class="lg:col-span-8 flex flex-col gap-4">
+                        <div class="relative bg-slate-900 rounded-2xl border border-slate-800 p-2 overflow-hidden shadow-inner flex-grow">
+                            <canvas id="plotter" class="w-full h-[320px] bg-slate-900 cursor-crosshair rounded-xl"></canvas>
+                            <div id="plotter-tooltip" class="absolute bg-slate-950/90 text-white p-2.5 rounded-xl border border-slate-700 text-xs font-mono hidden pointer-events-none shadow-lg"></div>
+                        </div>
+
+                        <div class="bg-indigo-50 border border-indigo-100 p-3.5 rounded-xl flex items-start gap-2.5 text-xs text-indigo-900">
+                            <span class="p-1 bg-indigo-100 text-indigo-700 rounded"><i data-lucide="info" class="w-4 h-4"></i></span>
+                            <p class="leading-relaxed">
+                                <strong>Anwendungs-Tipp:</strong> Bewege den Mauszeiger über das Koordinatensystem, um Steigungen an jedem beliebigen Punkt abzurufen.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dynamisch generierte Monotonietabelle (Die Königsdisziplin der 11. Klasse) -->
+                <div class="mt-8 border-t border-slate-200 pt-6">
+                    <h3 class="text-base font-bold text-slate-900 mb-3 flex items-center gap-1.5">
+                        <span class="p-1.5 bg-emerald-50 text-emerald-600 rounded-lg"><i data-lucide="table" class="w-4 h-4"></i></span>
+                        Echtzeit-Berechnungstabelle (VZW-Nachweis)
+                    </h3>
+
+                    <div class="overflow-x-auto rounded-xl border border-slate-200 shadow-sm bg-white">
+                        <table class="min-w-full text-center border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200" id="table-header">
+                                    <!-- Dynamischer Inhalt -->
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-slate-700" id="table-body">
+                                <!-- Dynamischer Inhalt -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer mit Lizenz -->
+    <footer class="bg-slate-900 text-slate-400 py-6 border-t border-slate-800 text-center text-xs mt-12">
+        <div class="max-w-6xl mx-auto px-4 space-y-1">
+            <p class="font-semibold text-slate-300">Modernisiert für adaptive Schul-Lerneinheiten.</p>
+            <p>© 2026 Schule digital. Zur unbegrenzten Nutzung im Unterricht freigegeben.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript für mathematische Logik & Interaktion -->
+    <script>
+        // Tab Management
+        const tabs = ['spickzettel', 'uebung', 'sandbox'];
+        
+        // Progress State
+        let arenaProgress = {
+            lvl1: { solved: 0, total: 2, q1: false, q2: false },
+            lvl2: { step: 1 },
+            lvl3: { solved: 0, total: 2, q1: false, q2: false }
+        };
+
+        function calculateOverallProgress() {
+            // Level 1: 25% max (12.5% per question)
+            let score1 = ( (arenaProgress.lvl1.q1 ? 1 : 0) + (arenaProgress.lvl1.q2 ? 1 : 0) ) * 12.5;
+            // Level 2: 50% max (12.5% per step)
+            let score2 = (arenaProgress.lvl2.step - 1) * 12.5;
+            // Level 3: 25% max (12.5% per question)
+            let score3 = ( (arenaProgress.lvl3.q1 ? 1 : 0) + (arenaProgress.lvl3.q2 ? 1 : 0) ) * 12.5;
+
+            const total = Math.round(score1 + score2 + score3);
+            document.getElementById('overall-progress').innerText = `${total}% absolviert`;
+
+            // Style badges dynamically
+            if (score1 === 25) {
+                const b1 = document.getElementById('badge-lvl1');
+                b1.className = "px-2.5 py-1 bg-emerald-100 text-emerald-800 text-[10px] font-bold rounded-md border border-emerald-200 flex items-center gap-1";
+                b1.innerHTML = '<i data-lucide="check" class="w-3 h-3"></i> Level 1: Grundlagen';
+            }
+            if (score2 === 50) {
+                const b2 = document.getElementById('badge-lvl2');
+                b2.className = "px-2.5 py-1 bg-amber-100 text-amber-800 text-[10px] font-bold rounded-md border border-amber-200 flex items-center gap-1";
+                b2.innerHTML = '<i data-lucide="check" class="w-3 h-3"></i> Level 2: Rechenprofi';
+            }
+            if (score3 === 25) {
+                const b3 = document.getElementById('badge-lvl3');
+                b3.className = "px-2.5 py-1 bg-rose-100 text-rose-800 text-[10px] font-bold rounded-md border border-rose-200 flex items-center gap-1";
+                b3.innerHTML = '<i data-lucide="check" class="w-3 h-3"></i> Level 3: Experte';
+            }
+            lucide.createIcons();
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('border-indigo-600', 'text-indigo-600');
+                btn.classList.add('border-transparent', 'text-slate-500');
+            });
+
+            document.getElementById(`content-${tabId}`).classList.add('active');
+            const targetBtn = document.getElementById(`tab-${tabId}`);
+            targetBtn.classList.remove('border-transparent', 'text-slate-500');
+            targetBtn.classList.add('border-indigo-600', 'text-indigo-600');
+
+            if(tabId === 'sandbox') {
+                setTimeout(resizeCanvas, 50);
+            }
+            calculateOverallProgress();
+        }
+
+        // Render standard TeX blocks nicely on startup and dynamic content updates
+        function renderMath(element = document.body) {
+            renderMathInElement(element, {
+                delimiters: [
+                    {left: '$$', right: '$$', display: true},
+                    {left: '$', right: '$', display: false},
+                    {left: '\\(', right: '\\)', display: false},
+                    {left: '\\[', right: '\\]', display: true}
+                ],
+                throwOnError : false
+            });
+        }
+
+        // --- NIVEAU 1 CONTROLLERS ---
+        function checkLvl1(questionNum, answer) {
+            if (questionNum === 1) {
+                if (arenaProgress.lvl1.q1) return; // already solved
+                const feed = document.getElementById('feedback-1-1');
+                const box = document.getElementById('box-1-1');
+                feed.classList.remove('hidden');
+
+                if (answer === 'TP') {
+                    feed.className = "text-[11px] font-semibold text-emerald-600 flex items-center gap-1 mt-2";
+                    feed.innerHTML = '<i data-lucide="check" class="w-3.5 h-3.5"></i> Richtig! Da die Steigung $f\'$ links negativ (fallend) und rechts positiv (steigend) ist, sinkt der Graph in eine Senke (Tiefpunkt).';
+                    box.classList.add('border-emerald-300', 'bg-emerald-50/10');
+                    arenaProgress.lvl1.q1 = true;
+                    arenaProgress.lvl1.solved++;
+                } else {
+                    feed.className = "text-[11px] font-semibold text-rose-600 flex items-center gap-1 mt-2";
+                    feed.innerHTML = '<i data-lucide="x" class="w-3.5 h-3.5"></i> Falsch. Überlege: Steigung erst negativ (abwärts) und danach positiv (aufwärts)...';
+                    box.classList.add('border-rose-300', 'bg-rose-50/10');
+                }
+                renderMath(feed);
+            } else if (questionNum === 2) {
+                if (arenaProgress.lvl1.q2) return;
+                const feed = document.getElementById('feedback-1-2');
+                const box = document.getElementById('box-1-2');
+                feed.classList.remove('hidden');
+
+                if (answer === 'TEP') {
+                    feed.className = "text-[11px] font-semibold text-emerald-600 flex items-center gap-1 mt-2";
+                    feed.innerHTML = '<i data-lucide="check" class="w-3.5 h-3.5"></i> Absolut richtig! Da kein Vorzeichenwechsel vorliegt (der Graph steigt vor und nach der Stelle weiter an), ist es ein Terrassenpunkt.';
+                    box.classList.add('border-emerald-300', 'bg-emerald-50/10');
+                    arenaProgress.lvl1.q2 = true;
+                    arenaProgress.lvl1.solved++;
+                } else {
+                    feed.className = "text-[11px] font-semibold text-rose-600 flex items-center gap-1 mt-2";
+                    feed.innerHTML = '<i data-lucide="x" class="w-3.5 h-3.5"></i> Leider nicht. Ohne Vorzeichenwechsel gibt es keinen Hügel oder Tal!';
+                    box.classList.add('border-rose-300', 'bg-rose-50/10');
+                }
+                renderMath(feed);
+            }
+
+            // Disable buttons in active question box
+            const btns = document.querySelectorAll(`.btn-1-${questionNum}`);
+            btns.forEach(btn => btn.disabled = true);
+
+            document.getElementById('score-lvl1').innerText = `Erledigt: ${arenaProgress.lvl1.solved}/2`;
+            lucide.createIcons();
+            calculateOverallProgress();
+        }
+
+        // --- NIVEAU 2: SCHRITT-FÜR-SCHRITT METHODEN ---
+        function checkStep(stepNum, val = '') {
+            const feed = document.getElementById('feedback-solver');
+            feed.classList.remove('hidden');
+
+            if (stepNum === 1) {
+                if (val === 'correct') {
+                    feed.className = "mt-4 p-3 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200";
+                    feed.innerHTML = '✔ Klasse! $f\'(x) = 2x - 6$ ist vollkommen richtig. Nun fahren wir mit dem notwendigen Kriterium fort.';
+                    
+                    document.getElementById('step-1').classList.add('opacity-50', 'pointer-events-none');
+                    document.getElementById('step-2').classList.remove('hidden');
+                    arenaProgress.lvl2.step = 2;
+                } else {
+                    feed.className = "mt-4 p-3 rounded-xl text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200";
+                    feed.innerHTML = '❌ Denk an die Potenzregel: Der Exponent von $x^2$ kommt nach vorne und der Exponent verringert sich um 1.';
+                }
+            } 
+            else if (stepNum === 2) {
+                const inpVal = parseFloat(document.getElementById('step2-input').value);
+                if (inpVal === 3) {
+                    feed.className = "mt-4 p-3 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200";
+                    feed.innerHTML = '✔ Perfekt! $2x - 6 = 0 \\implies x = 3$. Das ist unsere einzige verdächtige Extremstelle!';
+                    
+                    document.getElementById('step-2').classList.add('opacity-50', 'pointer-events-none');
+                    document.getElementById('step-3').classList.remove('hidden');
+                    arenaProgress.lvl2.step = 3;
+                } else {
+                    feed.className = "mt-4 p-3 rounded-xl text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200";
+                    feed.innerHTML = '❌ Falsche Nullstelle. Stelle die Gleichung $2x - 6 = 0$ nach $x$ um.';
+                }
+            } 
+            else if (stepNum === 3) {
+                if (val === 'tp') {
+                    feed.className = "mt-4 p-3 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200";
+                    feed.innerHTML = '✔ Sehr gut gefolgert! Da $f\'(2) = -2 < 0$ (fällt) und $f\'(4) = 2 > 0$ (steigt), liegt ein VZW von $(-)$ nach $(+)$ vor. Wir haben also ein Tal $\\implies$ Tiefpunkt.';
+                    
+                    document.getElementById('step-3').classList.add('opacity-50', 'pointer-events-none');
+                    document.getElementById('step-4').classList.remove('hidden');
+                    arenaProgress.lvl2.step = 4;
+                } else {
+                    feed.className = "mt-4 p-3 rounded-xl text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200";
+                    feed.innerHTML = '❌ Überprüfe die Werte: Für einen Wert kleiner als $3$ ist die Ableitung negativ. Für einen größeren Wert ist sie positiv.';
+                }
+            } 
+            else if (stepNum === 4) {
+                const inpVal = parseFloat(document.getElementById('step4-input').value);
+                if (inpVal === -4) {
+                    feed.className = "mt-4 p-3 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200";
+                    feed.innerHTML = '🎉 Großartig! $f(3) = 3^2 - 6 \\cdot 3 + 5 = 9 - 18 + 5 = -4$. Somit lautet der Tiefpunkt $TP(3 | -4)$. Du hast das komplette Level gemeistert!';
+                    
+                    document.getElementById('step-4').classList.add('opacity-50', 'pointer-events-none');
+                    arenaProgress.lvl2.step = 5;
+                } else {
+                    feed.className = "mt-4 p-3 rounded-xl text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200";
+                    feed.innerHTML = '❌ Rechenfehler. Setze $x = 3$ vorsichtig in die Ausgangsfunktion $f(x) = x^2 - 6x + 5$ ein.';
+                }
+            }
+
+            // Render math formulas inside feedback dynamically and correctly
+            renderMath(feed);
+            document.getElementById('score-lvl2').innerText = arenaProgress.lvl2.step >= 5 ? 'Vollständig abgeschlossen!' : `Schritt ${arenaProgress.lvl2.step}/4`;
+            calculateOverallProgress();
+        }
+
+        // --- NIVEAU 3: EXPERTE METHODEN ---
+        function checkLvl3(qNum, choice) {
+            if (qNum === 1) {
+                if (arenaProgress.lvl3.q1) return;
+                const feed = document.getElementById('feedback-3-1');
+                const box = document.getElementById('box-3-1');
+                feed.classList.remove('hidden');
+
+                if (choice === 'b') {
+                    feed.className = "text-[11px] font-semibold text-emerald-600 mt-2";
+                    feed.innerHTML = '✔ Brillante Leistung! Die Ableitung lautet $f\'(x) = 3x^2 + c$. Damit wir Extrempunkte erhalten, müsste $3x^2 + c = 0$ Lösungen haben, also $x^2 = -\\frac{c}{3}$. Wenn $c \\ge 0$ ist, gibt es für reelle Zahlen keine Lösungen (oder im Fall $c=0$ nur die Doppelnullstelle $x=0$, also einen Terrassenpunkt). Damit existiert kein Extrempunkt!';
+                    box.classList.add('border-emerald-300', 'bg-emerald-50/10');
+                    arenaProgress.lvl3.q1 = true;
+                    arenaProgress.lvl3.solved++;
+                } else {
+                    feed.className = "text-[11px] font-semibold text-rose-600 mt-2";
+                    feed.innerHTML = '❌ Knapp vorbei. Leite die Schar ab zu $f\'(x) = 3x^2 + c$. Damit $f\'(x) = 0$ keine Lösungen hat (oder nur eine zweifache ohne VZW), muss $c \\ge 0$ sein, da $x^2 = -\\frac{c}{3}$ sonst positive Werte liefert.';
+                    box.classList.add('border-rose-300', 'bg-rose-50/10');
+                }
+                renderMath(feed);
+            } else if (qNum === 2) {
+                if (arenaProgress.lvl3.q2) return;
+                const feed = document.getElementById('feedback-3-2');
+                const box = document.getElementById('box-3-2');
+                feed.classList.remove('hidden');
+
+                if (choice === 'b') {
+                    feed.className = "text-[11px] font-semibold text-emerald-600 mt-2";
+                    feed.innerHTML = '✔ Richtig! Nur weil der Grad gerade ist (z. B. Grad $4$), bedeutet das nicht, dass jeder lokale Tiefpunkt auch der absolute (globale) Tiefpunkt ist. Der Funktionsgraph kann "wellenförmig" verlaufen und zwei Täler auf unterschiedlichen Höhen besitzen, beispielsweise bei $f(x) = x^4 - 2x^2$.';
+                    box.classList.add('border-emerald-300', 'bg-emerald-50/10');
+                    arenaProgress.lvl3.q2 = true;
+                    arenaProgress.lvl3.solved++;
+                } else {
+                    feed.className = "text-[11px] font-semibold text-rose-600 mt-2";
+                    feed.innerHTML = '❌ Nein, das stimmt nicht ganz. Stell dir ein W-Profil (z. B. $f(x) = x^4 - 2x^2$) vor. Ein lokaler Tiefpunkt kann bei $y = -1$ liegen, während der andere höher liegt. Nur einer von ihnen ist global.';
+                    box.classList.add('border-rose-300', 'bg-rose-50/10');
+                }
+                renderMath(feed);
+            }
+
+            const btns = document.querySelectorAll(`.btn-3-${qNum}`);
+            btns.forEach(btn => btn.disabled = true);
+
+            document.getElementById('score-lvl3').innerText = `Erledigt: ${arenaProgress.lvl3.solved}/2`;
+            calculateOverallProgress();
+        }
+
+        // --- MATH PLOTTER ENGINE (CUBIC SANDBOX) ---
+        const canvas = document.getElementById('plotter');
+        const ctx = canvas.getContext('2d');
+        let hoverX = null;
+
+        function resizeCanvas() {
+            const rect = canvas.parentNode.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = 320;
+            updatePlot();
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        const sA = document.getElementById('slider-a');
+        const sB = document.getElementById('slider-b');
+        const sC = document.getElementById('slider-c');
+        const sD = document.getElementById('slider-d');
+
+        function getParams() {
+            return {
+                a: parseFloat(sA.value),
+                b: parseFloat(sB.value),
+                c: parseFloat(sC.value),
+                d: parseFloat(sD.value)
+            };
+        }
+
+        function applyPreset(num) {
+            if(num === 1) { 
+                sA.value = 0.3; sB.value = -0.9; sC.value = 0; sD.value = 2;
+            } else if(num === 2) { 
+                sA.value = 0.5; sB.value = 0; sC.value = 0; sD.value = 1;
+            } else if(num === 3) { 
+                sA.value = 0.4; sB.value = -0.6; sC.value = 1.5; sD.value = -1;
+            }
+            updatePlot();
+        }
+
+        const minX = -5, maxX = 5;
+        const minY = -10, maxY = 10;
+
+        function toPixelX(x) {
+            return ((x - minX) / (maxX - minX)) * canvas.width;
+        }
+        function toPixelY(y) {
+            return canvas.height - ((y - minY) / (maxY - minY)) * canvas.height;
+        }
+        function toMathX(px) {
+            return minX + (px / canvas.width) * (maxX - minX);
+        }
+
+        canvas.addEventListener('mousemove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const px = e.clientX - rect.left;
+            hoverX = toMathX(px);
+            updatePlot();
+        });
+
+        canvas.addEventListener('mouseleave', () => {
+            hoverX = null;
+            document.getElementById('plotter-tooltip').classList.add('hidden');
+            updatePlot();
+        });
+
+        canvas.addEventListener('touchmove', (e) => {
+            if (e.touches.length > 0) {
+                const rect = canvas.getBoundingClientRect();
+                const px = e.touches[0].clientX - rect.left;
+                hoverX = toMathX(px);
+                updatePlot();
+            }
+        });
+
+        canvas.addEventListener('touchend', () => {
+            hoverX = null;
+            document.getElementById('plotter-tooltip').classList.add('hidden');
+            updatePlot();
+        });
+
+        function updatePlot() {
+            const p = getParams();
+            
+            document.getElementById('val-a').innerText = p.a.toFixed(1);
+            document.getElementById('val-b').innerText = p.b.toFixed(1);
+            document.getElementById('val-c').innerText = p.c.toFixed(1);
+            document.getElementById('val-d').innerText = p.d.toFixed(1);
+
+            const eqDiv = document.getElementById('math-live-equation');
+            const derDiv = document.getElementById('math-live-derivative');
+            
+            let eqString = `f(x) = ${p.a !== 0 ? p.a.toFixed(1)+'x^3' : ''} ${p.b >= 0 ? '+' : ''} ${p.b.toFixed(1)}x^2 ${p.c >= 0 ? '+' : ''} ${p.c.toFixed(1)}x ${p.d >= 0 ? '+' : ''} ${p.d.toFixed(1)}`;
+            eqString = eqString.replace(/\+ -/g, '- ').replace(/ 0\.0x\^3/g, '').replace(/ 0\.0x\^2/g, '').replace(/ 0\.0x/g, '').replace(/\+ 0\.0/g, '');
+            
+            let derString = `f'(x) = ${(3*p.a).toFixed(1)}x^2 ${p.b >= 0 ? '+' : ''} ${(2*p.b).toFixed(1)}x ${p.c >= 0 ? '+' : ''} ${p.c.toFixed(1)}`;
+            derString = derString.replace(/\+ -/g, '- ').replace(/ 0\.0x\^2/g, '').replace(/ 0\.0x/g, '').replace(/\+ 0\.0/g, '');
+
+            katex.render(eqString, eqDiv, { throwOnError: false });
+            katex.render(derString, derDiv, { throwOnError: false });
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Grid
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 1;
+            for(let x = minX; x <= maxX; x++) {
+                ctx.beginPath();
+                ctx.moveTo(toPixelX(x), 0);
+                ctx.lineTo(toPixelX(x), canvas.height);
+                ctx.stroke();
+            }
+            for(let y = minY; y <= maxY; y += 2) {
+                ctx.beginPath();
+                ctx.moveTo(0, toPixelY(y));
+                ctx.lineTo(canvas.width, toPixelY(y));
+                ctx.stroke();
+            }
+
+            // Axes
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, toPixelY(0));
+            ctx.lineTo(canvas.width, toPixelY(0));
+            ctx.moveTo(toPixelX(0), 0);
+            ctx.lineTo(toPixelX(0), canvas.height);
+            ctx.stroke();
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '10px monospace';
+            ctx.fillText('x', canvas.width - 15, toPixelY(0) - 8);
+            ctx.fillText('y', toPixelX(0) + 8, 15);
+
+            function f(x) { return p.a*x*x*x + p.b*x*x + p.c*x + p.d; }
+            function fd(x) { return 3*p.a*x*x + 2*p.b*x + p.c; }
+
+            // Plot f(x)
+            ctx.strokeStyle = '#6366f1';
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            let first = true;
+            for(let px = 0; px <= canvas.width; px++) {
+                const mx = toMathX(px);
+                const my = f(mx);
+                const py = toPixelY(my);
+                if(first) {
+                    ctx.moveTo(px, py);
+                    first = false;
+                } else {
+                    ctx.lineTo(px, py);
+                }
+            }
+            ctx.stroke();
+
+            // Plot f'(x)
+            if(document.getElementById('show-derivative').checked) {
+                ctx.strokeStyle = '#f43f5e';
+                ctx.lineWidth = 1.5;
+                ctx.setLineDash([6, 4]);
+                ctx.beginPath();
+                first = true;
+                for(let px = 0; px <= canvas.width; px++) {
+                    const mx = toMathX(px);
+                    const my = fd(mx);
+                    const py = toPixelY(my);
+                    if(first) {
+                        ctx.moveTo(px, py);
+                        first = false;
+                    } else {
+                        ctx.lineTo(px, py);
+                    }
+                }
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+
+            const roots = findDerivativeRoots(p.a, p.b, p.c);
+            
+            roots.forEach(root => {
+                const ry = f(root.x);
+                const px = toPixelX(root.x);
+                const py = toPixelY(ry);
+
+                let col = '#f59e0b';
+                if (root.type === 'HP') col = '#10b981';
+                if (root.type === 'TP') col = '#3b82f6';
+
+                ctx.fillStyle = col;
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(px, py, 6, 0, 2*Math.PI);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 9px sans-serif';
+                ctx.fillText(`${root.type} (${root.x.toFixed(1)}|${ry.toFixed(1)})`, px + 10, py - 4);
+            });
+
+            if(hoverX !== null) {
+                const my = f(hoverX);
+                const slope = fd(hoverX);
+                const pX = toPixelX(hoverX);
+                const pY = toPixelY(my);
+
+                ctx.fillStyle = '#ffffff';
+                ctx.strokeStyle = '#4f46e5';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(pX, pY, 5, 0, 2 * Math.PI);
+                ctx.fill();
+                ctx.stroke();
+
+                if (document.getElementById('show-tangents').checked) {
+                    ctx.strokeStyle = '#e2e8f0';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    const tX1 = hoverX - 1.2;
+                    const tY1 = slope * (tX1 - hoverX) + my;
+                    const tX2 = hoverX + 1.2;
+                    const tY2 = slope * (tX2 - hoverX) + my;
+                    ctx.moveTo(toPixelX(tX1), toPixelY(tY1));
+                    ctx.lineTo(toPixelX(tX2), toPixelY(tY2));
+                    ctx.stroke();
+                }
+
+                const tooltip = document.getElementById('plotter-tooltip');
+                tooltip.classList.remove('hidden');
+                tooltip.style.left = `${pX + 20}px`;
+                tooltip.style.top = `${pY - 20}px`;
+                tooltip.innerHTML = `
+                    <div class="font-bold text-slate-200">f(x) = ${my.toFixed(2)}</div>
+                    <div class="text-[10px] text-rose-400 font-bold">Steigung f'(x) = ${slope.toFixed(2)}</div>
+                `;
+            }
+
+            buildMonotonyTable(roots, p);
+        }
+
+        // Analytical solver for derivative roots
+        function findDerivativeRoots(a, b, c) {
+            const A = 3 * a;
+            const B = 2 * b;
+            const C = c;
+            let roots = [];
+
+            if (A === 0) {
+                if (B !== 0) {
+                    const x = -C / B;
+                    const type = B > 0 ? 'TP' : 'HP';
+                    roots.push({ x: x, type: type });
+                }
+            } else {
+                const disc = B*B - 4*A*C;
+                if (disc > 0) {
+                    const r1 = (-B - Math.sqrt(disc)) / (2 * A);
+                    const r2 = (-B + Math.sqrt(disc)) / (2 * A);
+                    const sorted = [r1, r2].sort((n1, n2) => n1 - n2);
+
+                    if (A > 0) {
+                        roots.push({ x: sorted[0], type: 'HP' });
+                        roots.push({ x: sorted[1], type: 'TP' });
+                    } else {
+                        roots.push({ x: sorted[0], type: 'TP' });
+                        roots.push({ x: sorted[1], type: 'HP' });
+                    }
+                } else if (Math.abs(disc) < 1e-9) {
+                    const x = -B / (2 * A);
+                    roots.push({ x: x, type: 'TEP' });
+                }
+            }
+            return roots;
+        }
+
+        // Dynamic table generator for monotony comparison
+        function buildMonotonyTable(roots, p) {
+            const header = document.getElementById('table-header');
+            const body = document.getElementById('table-body');
+            
+            header.innerHTML = "";
+            body.innerHTML = "";
+
+            function f(x) { return p.a*x*x*x + p.b*x*x + p.c*x + p.d; }
+            function fd(x) { return 3*p.a*x*x + 2*p.b*x + p.c; }
+
+            if(roots.length === 0) {
+                const sampleSlope = fd(0);
+                const direction = sampleSlope > 0 ? 'steigend $\\nearrow$' : 'fallend $\\searrow$';
+                header.innerHTML = `
+                    <th class="p-3 border border-slate-200">Intervall (gesamte reelle Achse)</th>
+                    <th class="p-3 border border-slate-200">Bedeutung</th>
+                `;
+                body.innerHTML = `
+                    <tr class="hover:bg-slate-50/50">
+                        <td class="p-3 border border-slate-200 font-mono">$-\\infty < x < \\infty$</td>
+                        <td class="p-3 border border-slate-200 font-medium text-indigo-700">Die Ableitung hat überall das gleiche Vorzeichen. Der Graph verläuft streng monoton ${direction}.</td>
+                    </tr>
+                `;
+                renderMath(header);
+                renderMath(body);
+                return;
+            }
+
+            let cols = [];
+            if(roots.length === 1) {
+                const r = roots[0];
+                cols.push({ isInterval: true, label: `$x < ${r.x.toFixed(2)}$`, testVal: r.x - 1 });
+                cols.push({ isInterval: false, root: r });
+                cols.push({ isInterval: true, label: `$x > ${r.x.toFixed(2)}$`, testVal: r.x + 1 });
+            } else if(roots.length === 2) {
+                const r1 = roots[0];
+                const r2 = roots[1];
+                cols.push({ isInterval: true, label: `$x < ${r1.x.toFixed(2)}$`, testVal: r1.x - 1 });
+                cols.push({ isInterval: false, root: r1 });
+                cols.push({ isInterval: true, label: `$${r1.x.toFixed(2)} < x < ${r2.x.toFixed(2)}$`, testVal: (r1.x + r2.x) / 2 });
+                cols.push({ isInterval: false, root: r2 });
+                cols.push({ isInterval: true, label: `$x > ${r2.x.toFixed(2)}$`, testVal: r2.x + 1 });
+            }
+
+            let headerHtml = `<th class="p-3 border border-slate-200 bg-slate-100/50">Intervall / Stelle</th>`;
+            cols.forEach(col => {
+                if(col.isInterval) {
+                    headerHtml += `<th class="p-3 border border-slate-200 text-slate-500 text-xs">${col.label}</th>`;
+                } else {
+                    headerHtml += `<th class="p-3 border border-slate-200 bg-indigo-50 text-indigo-900 font-bold">$x = ${col.root.x.toFixed(2)}$</th>`;
+                }
+            });
+            header.innerHTML = headerHtml;
+
+            let row1Html = `<td class="p-3 border border-slate-200 font-semibold bg-slate-50/30">Wert $f\'(x)$</td>`;
+            cols.forEach(col => {
+                if(col.isInterval) {
+                    const slope = fd(col.testVal);
+                    const sign = slope > 0 ? '+' : '-';
+                    const colStyle = slope > 0 ? 'text-emerald-600 font-bold' : 'text-rose-600 font-bold';
+                    row1Html += `<td class="p-3 border border-slate-200 ${colStyle}">$f'(${col.testVal.toFixed(1)}) \\approx ${slope.toFixed(1)}$ (${sign})</td>`;
+                } else {
+                    row1Html += `<td class="p-3 border border-slate-200 bg-indigo-50 text-indigo-700 font-bold">$0$</td>`;
+                }
+            });
+
+            let row2Html = `<td class="p-3 border border-slate-200 font-semibold bg-slate-50/30">Verhalten</td>`;
+            cols.forEach(col => {
+                if(col.isInterval) {
+                    const slope = fd(col.testVal);
+                    row2Html += slope > 0 ? `<td class="p-3 border border-slate-200 text-emerald-600 font-medium">steigend $\\nearrow$</td>` : `<td class="p-3 border border-slate-200 text-rose-600 font-medium">fallend $\\searrow$</td>`;
+                } else {
+                    row2Html += `<td class="p-3 border border-slate-200 bg-indigo-50 font-bold text-slate-700 text-xs">waagerecht</td>`;
+                }
+            });
+
+            let row3Html = `<td class="p-3 border border-slate-200 font-semibold bg-slate-50/30">Ergebnis</td>`;
+            cols.forEach(col => {
+                if(col.isInterval) {
+                    row3Html += `<td class="p-3 border border-slate-200 text-slate-400 text-xs">—</td>`;
+                } else {
+                    let pointName = "Terrassenpunkt (TEP)";
+                    let style = "bg-amber-500/10 text-amber-800 border-amber-200";
+                    if (col.root.type === 'HP') {
+                        pointName = "Hochpunkt (HP)";
+                        style = "bg-emerald-50 text-emerald-800 border-emerald-200";
+                    }
+                    if (col.root.type === 'TP') {
+                        pointName = "Tiefpunkt (TP)";
+                        style = "bg-blue-50 text-blue-800 border-blue-200";
+                    }
+                    row3Html += `<td class="p-3 border border-slate-200 bg-indigo-50"><span class="px-2.5 py-1 text-[10px] font-bold rounded-full ${style}">${pointName}</span></td>`;
+                }
+            });
+
+            body.innerHTML = `
+                <tr class="hover:bg-slate-50/30">${row1Html}</tr>
+                <tr class="hover:bg-slate-50/30">${row2Html}</tr>
+                <tr class="hover:bg-slate-50/30 font-medium">${row3Html}</tr>
+            `;
+
+            renderMath(header);
+            renderMath(body);
+        }
+
+        window.onload = function() {
+            lucide.createIcons();
+            renderMath();
+            resizeCanvas();
+            calculateOverallProgress();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mathe – Simulationen und Lernseiten · Herr Wimmer</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #f5f5ff;
+    background: radial-gradient(circle at top, #1b2150 0%, #0a0b2e 60%); padding: 2rem 1.2rem 3rem; }
+  header { text-align: center; margin-bottom: 1.6rem; }
+  h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); margin: 0 0 .4rem; }
+  header p { margin: 0; color: #a9b0e0; }
+  main { max-width: 1100px; margin: 0 auto; }
+  .filter { display: flex; flex-wrap: wrap; gap: .45rem; justify-content: center; margin-bottom: 2rem; }
+  .filter button { font: inherit; font-weight: 700; color: #f5f5ff; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.2);
+    border-radius: 999px; padding: .45rem .95rem; min-height: 40px; cursor: pointer; touch-action: manipulation; }
+  .filter button.an { background: #4f9cff; border-color: #4f9cff; color: #0a0b2e; }
+  .section-title { font-size: 1.15rem; font-weight: 800; color: #4f9cff; margin: 2rem 0 .9rem; padding-bottom: .4rem; border-bottom: 2px solid rgba(255,255,255,.12); }
+  section:first-of-type .section-title { margin-top: 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem; }
+  .card { position: relative; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); border-radius: 16px; transition: transform .15s, background .15s; }
+  @media (hover:hover) { .card:hover { transform: translateY(-3px); background: rgba(255,255,255,.1); } }
+  .haupt { display: flex; flex-direction: column; gap: .35rem; padding: 1.1rem 1.1rem 3.2rem; color: inherit; text-decoration: none; height: 100%; }
+  .emoji { font-size: 1.9rem; }
+  .title { font-weight: 800; font-size: 1.05rem; }
+  .desc { color: #a9b0e0; font-size: .9rem; line-height: 1.35; }
+  .qr { position: absolute; right: .7rem; bottom: .7rem; font: inherit; font-size: .85rem; font-weight: 700; border: 0; border-radius: 999px;
+    background: #4f9cff; color: #0a0b2e; padding: .4rem .8rem; min-height: 36px; cursor: pointer; touch-action: manipulation; }
+  #qrBox { position: fixed; inset: 0; background: rgba(2,6,23,.88); display: none; align-items: center; justify-content: center; z-index: 9; padding: 1rem; }
+  #qrBox.an { display: flex; }
+  #qrInnen { background: #fff; color: #0a0b2e; border-radius: 20px; padding: 1.4rem; text-align: center; max-width: 92vw; }
+  #qrInnen h2 { margin: 0 0 .8rem; font-size: 1.3rem; }
+  #qrCode { display: inline-block; }
+  #qrCode img, #qrCode canvas { width: min(70vmin, 420px) !important; height: auto !important; }
+  #qrLink { font-size: .8rem; color: #475569; word-break: break-all; margin: .7rem 0; }
+  #qrZu { font: inherit; font-weight: 700; border: 0; border-radius: 12px; background: #0a0b2e; color: #fff; padding: .6rem 1.4rem; min-height: 44px; cursor: pointer; }
+  .weg { display: none !important; }
+  footer { text-align: center; margin-top: 3rem; color: #7a80b8; font-size: .8rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>📐 Mathe – Simulationen &amp; Lernseiten</h1>
+  <p>Seite antippen zum Öffnen · „📱 QR“ zeigt den QR-Code für den Beamer</p>
+</header>
+<main>
+  <div class="filter" id="filter"><button data-f="alle" class="an">Alle</button><button data-f="5">Klasse 5</button><button data-f="7">Klasse 7</button><button data-f="9">Klasse 9</button><button data-f="11">Klasse 11</button></div>
+    <section data-k="5"><div class="section-title">Jahrgangsstufe 5</div>
+    <div class="grid">
+      <div class="card"><a class="haupt" href="5/rechnen-ganze-zahlen/"><span class="emoji">➖</span><span class="title">Rechnen mit ganzen Zahlen</span><span class="desc">Übungsmenü zu den Buchaufgaben mit Bonusübungen</span></a><button class="qr" data-url="5/rechnen-ganze-zahlen/" data-t="Rechnen mit ganzen Zahlen" title="QR-Code zeigen">📱 QR</button></div>
+      <div class="card"><a class="haupt" href="5/primfaktorzerlegung/"><span class="emoji">🏭</span><span class="title">Die Faktor-Maschine</span><span class="desc">Primfaktorzerlegung spielerisch</span></a><button class="qr" data-url="5/primfaktorzerlegung/" data-t="Die Faktor-Maschine" title="QR-Code zeigen">📱 QR</button></div>
+      <div class="card"><a class="haupt" href="5/escape-room-jahresabschluss/"><span class="emoji">🔐</span><span class="title">Escape Room: Tresor von Herrn Wimmer</span><span class="desc">Jahresabschluss Klasse 5</span></a><button class="qr" data-url="5/escape-room-jahresabschluss/" data-t="Escape Room: Tresor von Herrn Wimmer" title="QR-Code zeigen">📱 QR</button></div>
+    </div></section>
+    <section data-k="7"><div class="section-title">Jahrgangsstufe 7</div>
+    <div class="grid">
+      <div class="card"><a class="haupt" href="7/bruchrechnen-werkstatt/"><span class="emoji">🧩</span><span class="title">Mathe-Werkstatt Bruchrechnen</span><span class="desc">Individuelle Förderung Klasse 7/8: Bruch-Domino, Bruchrechen-Master, Mathe-Fußball</span></a><button class="qr" data-url="7/bruchrechnen-werkstatt/" data-t="Mathe-Werkstatt Bruchrechnen" title="QR-Code zeigen">📱 QR</button></div>
+    </div></section>
+    <section data-k="9"><div class="section-title">Jahrgangsstufe 9</div>
+    <div class="grid">
+      <div class="card"><a class="haupt" href="9/quadratwurzeln/"><span class="emoji">√</span><span class="title">Quadratwurzeln</span><span class="desc">Wiederholung, Übungen und Quiz zum Kapitel</span></a><button class="qr" data-url="9/quadratwurzeln/" data-t="Quadratwurzeln" title="QR-Code zeigen">📱 QR</button></div>
+      <div class="card"><a class="haupt" href="9/heron-verfahren/"><span class="emoji">🧮</span><span class="title">Das Heron-Verfahren</span><span class="desc">Wurzeln näherungsweise berechnen (M9.1)</span></a><button class="qr" data-url="9/heron-verfahren/" data-t="Das Heron-Verfahren" title="QR-Code zeigen">📱 QR</button></div>
+      <div class="card"><a class="haupt" href="9/beweis-wurzel2-irrational/"><span class="emoji">🧠</span><span class="title">Beweispuzzle: √2 ist irrational</span><span class="desc">Den Widerspruchsbeweis Schritt für Schritt zusammensetzen</span></a><button class="qr" data-url="9/beweis-wurzel2-irrational/" data-t="Beweispuzzle: √2 ist irrational" title="QR-Code zeigen">📱 QR</button></div>
+    </div></section>
+    <section data-k="11"><div class="section-title">Jahrgangsstufe 11</div>
+    <div class="grid">
+      <div class="card"><a class="haupt" href="11/ableitungsfunktion/"><span class="emoji">📈</span><span class="title">Steigungs-Detektiv &amp; Ableitungsregeln</span><span class="desc">Wiederholung Ableitungsfunktion</span></a><button class="qr" data-url="11/ableitungsfunktion/" data-t="Steigungs-Detektiv &amp; Ableitungsregeln" title="QR-Code zeigen">📱 QR</button></div>
+      <div class="card"><a class="haupt" href="11/differenzierbarkeit/"><span class="emoji">🔍</span><span class="title">Differenzierbarkeit erforschen</span><span class="desc">Wiederholung Differenzierbarkeit</span></a><button class="qr" data-url="11/differenzierbarkeit/" data-t="Differenzierbarkeit erforschen" title="QR-Code zeigen">📱 QR</button></div>
+      <div class="card"><a class="haupt" href="11/monotonie-extremstellen/"><span class="emoji">⛰️</span><span class="title">Extremstellen erforschen</span><span class="desc">Wiederholung Monotonie und Einstieg Extremstellen</span></a><button class="qr" data-url="11/monotonie-extremstellen/" data-t="Extremstellen erforschen" title="QR-Code zeigen">📱 QR</button></div>
+      <div class="card"><a class="haupt" href="11/extremstellen-uebungen/"><span class="emoji">🎯</span><span class="title">Übungs-Portal Extrempunkte</span><span class="desc">Extrempunkte ganzrationaler Funktionen</span></a><button class="qr" data-url="11/extremstellen-uebungen/" data-t="Übungs-Portal Extrempunkte" title="QR-Code zeigen">📱 QR</button></div>
+      <div class="card"><a class="haupt" href="11/ganzrationale-funktionen/"><span class="emoji">🏆</span><span class="title">Polymon – Die Kurven-Liga</span><span class="desc">Eigenschaften ganzrationaler Funktionen wiederholen</span></a><button class="qr" data-url="11/ganzrationale-funktionen/" data-t="Polymon – Die Kurven-Liga" title="QR-Code zeigen">📱 QR</button></div>
+      <div class="card"><a class="haupt" href="11/normale/"><span class="emoji">⟂</span><span class="title">Die Normale</span><span class="desc">Erarbeitung Normalengleichung</span></a><button class="qr" data-url="11/normale/" data-t="Die Normale" title="QR-Code zeigen">📱 QR</button></div>
+      <div class="card"><a class="haupt" href="11/newtonverfahren/"><span class="emoji">🔁</span><span class="title">Das Newton-Verfahren</span><span class="desc">Lernmodul, Training und Tabellenkalkulation (M11.5)</span></a><button class="qr" data-url="11/newtonverfahren/" data-t="Das Newton-Verfahren" title="QR-Code zeigen">📱 QR</button></div>
+    </div></section>
+</main>
+<div id="qrBox"><div id="qrInnen"><h2 id="qrTitel"></h2><div id="qrCode"></div><div id="qrLink"></div><button id="qrZu">Schließen</button></div></div>
+<footer>Mathe · Herr Wimmer</footer>
+<script src="qrcode.local.js"></script>
+<script>
+(function(){
+  const passt = (k, f) => f === 'alle' || k === f;
+  function filtere(f){
+    document.querySelectorAll('#filter button').forEach(b => b.classList.toggle('an', b.dataset.f === f));
+    document.querySelectorAll('section').forEach(s => s.classList.toggle('weg', !passt(s.dataset.k, f)));
+    try{ localStorage.setItem('mathe-klasse', f); }catch(e){}
+  }
+  document.querySelectorAll('#filter button').forEach(b => b.onclick = () => filtere(b.dataset.f));
+  let f = 'alle'; try{ f = localStorage.getItem('mathe-klasse') || 'alle'; }catch(e){}
+  if(!document.querySelector('#filter [data-f="' + f + '"]')) f = 'alle';
+  filtere(f);
+  const box = document.getElementById('qrBox');
+  document.querySelectorAll('.qr').forEach(b => b.onclick = () => {
+    const url = new URL(b.dataset.url, location.href).href;
+    document.getElementById('qrTitel').textContent = b.dataset.t.replace(/&amp;/g, '&');
+    document.getElementById('qrLink').textContent = url;
+    const q = document.getElementById('qrCode'); q.innerHTML = '';
+    if(window.QRCode) new QRCode(q, { text: url, width: 420, height: 420, correctLevel: QRCode.CorrectLevel.M });
+    else q.textContent = url;
+    box.classList.add('an');
+  });
+  document.getElementById('qrZu').onclick = () => box.classList.remove('an');
+  box.onclick = e => { if(e.target === box) box.classList.remove('an'); };
+})();
+</script>
+</body>
+</html>

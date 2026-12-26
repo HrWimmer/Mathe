@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Beweispuzzle: Irrationale Zahlen (√2 ∉ ℚ)</title>
+    
+    <!-- Tailwind CSS for Responsive Layout -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- MathJax 3 Configuration for Math Rendering -->
+    <script>
+    MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      svg: { fontCache: 'global' }
+    };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    
+    <!-- Canvas Confetti Library for Gamification -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .slot {
+            border: 2px dashed #cbd5e1;
+            border-radius: 0.75rem;
+            min-height: 4rem;
+            padding: 0.5rem 0.75rem;
+            background-color: #ffffff;
+            transition: all 0.2s ease;
+        }
+
+        .slot.drag-over {
+            background-color: #eff6ff;
+            border-color: #2563eb;
+            transform: scale(1.01);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        .puzzle-card {
+            background-color: #ffffff;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 0.63rem;
+            padding: 0.75rem 1rem;
+            cursor: grab;
+            user-select: none;
+            touch-action: none;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+        }
+
+        .puzzle-card:hover {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            border-color: #2563eb;
+        }
+
+        .puzzle-card.dragging {
+            opacity: 0.3;
+            cursor: grabbing;
+        }
+
+        .puzzle-card.selected {
+            border: 2px solid #f59e0b;
+            background-color: #fffbeb;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+        }
+
+        .puzzle-card.correct {
+            border-color: #22c55e;
+            background-color: #f0fdf4;
+            color: #14532d;
+        }
+
+        .puzzle-card.wrong {
+            border-color: #ef4444;
+            background-color: #fef2f2;
+            color: #7f1d1d;
+        }
+    </style>
+</head>
+<body class="p-3 md:p-6 max-w-7xl mx-auto">
+
+    <header class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 border-t-4 border-t-blue-700 mb-5 text-center">
+        <div class="inline-flex items-center gap-2 bg-blue-100 text-blue-800 text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider mb-2">
+            <span>Mathematik Gymnasium Bayern</span>
+            <span>•</span>
+            <span>Klasse 9</span>
+        </div>
+        <h1 class="text-2xl md:text-3xl font-bold text-slate-800">Beweispuzzle: $\sqrt{2}$ ist irrational</h1>
+        <p class="subtitle text-slate-500 text-sm mt-1">Interaktives Zuordnungspuzzle für den Unterricht</p>
+        
+        <!-- Mode Switcher Tabs -->
+        <div class="mt-4 flex flex-wrap justify-center gap-2">
+            <button id="tab-variant1" onclick="switchVariant(1)" class="px-4 py-2 text-xs md:text-sm font-semibold rounded-xl transition bg-blue-700 text-white shadow-sm flex items-center gap-1.5">
+                <span>📝</span> Hauptbeweis: Primfaktorzerlegung
+            </button>
+            <button id="tab-variant2" onclick="switchVariant(2)" class="px-4 py-2 text-xs md:text-sm font-semibold rounded-xl transition bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1.5">
+                <span>⭐</span> Bonusmaterial: Teilerfremdheit & Nenner (Optional)
+            </button>
+        </div>
+
+        <div class="mt-3 bg-blue-50 text-blue-900 text-xs md:text-sm p-3.5 rounded-xl border border-blue-100 inline-block text-left max-w-3xl">
+            💡 <strong>Bedienung auf dem iPad:</strong> Ziehe die Karten per <strong>Drag & Drop</strong> mit dem Finger in das gewünschte Feld oder nutze <strong>Tap-to-Place</strong> (Karte einmal antippen, um sie ins nächste freie Feld zu setzen).
+        </div>
+    </header>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
+        
+        <!-- LOGISCHER BEWEISABLAUF (LINKS) -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col order-2 md:order-1">
+            <div class="flex justify-between items-center mb-4 pb-2 border-b border-slate-100">
+                <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                    <span>📝</span> Logischer Beweisablauf
+                </h2>
+                <span id="placed-count" class="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-1 rounded-full">0 / 10 platziert</span>
+            </div>
+            <div id="target-slots" class="flex flex-col gap-2.5">
+                <!-- Target Slots generated dynamically -->
+            </div>
+        </div>
+
+        <!-- UNSORTIERTER KARTENPOOL (RECHTS) -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col order-1 md:order-2">
+            <div class="flex justify-between items-center mb-4 pb-2 border-b border-slate-100">
+                <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                    <span>📦</span> Unsortierter Kartenpool
+                </h2>
+                <span id="pool-count" class="bg-slate-100 text-slate-700 text-xs font-semibold px-2.5 py-1 rounded-full">10 Karten</span>
+            </div>
+            <div id="card-pool" class="flex flex-col gap-2.5 min-h-[500px]" ondragover="allowDrop(event)" ondrop="dropToPool(event)">
+                <!-- Cards generated and shuffled dynamically -->
+            </div>
+        </div>
+
+    </div>
+
+    <div class="mt-5 bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-wrap gap-3 justify-center items-center">
+        <button onclick="checkSolution()" class="bg-blue-700 hover:bg-blue-800 text-white font-semibold px-5 py-2.5 rounded-xl shadow-sm transition active:scale-95 flex items-center gap-2">
+            🔍 Beweis überprüfen
+        </button>
+        <button onclick="showHint()" class="bg-teal-600 hover:bg-teal-700 text-white font-semibold px-5 py-2.5 rounded-xl shadow-sm transition active:scale-95 flex items-center gap-2">
+            💡 Sokratischer Tipp
+        </button>
+        <button onclick="resetPuzzle()" class="bg-slate-600 hover:bg-slate-700 text-white font-semibold px-5 py-2.5 rounded-xl shadow-sm transition active:scale-95 flex items-center gap-2">
+            🔄 Mischen / Zurücksetzen
+        </button>
+        <button onclick="toggleSolution()" class="bg-slate-800 hover:bg-slate-900 text-white font-semibold px-5 py-2.5 rounded-xl shadow-sm transition active:scale-95 flex items-center gap-2">
+            👁️ Musterlösung anzeigen
+        </button>
+    </div>
+
+    <!-- Feedback Box -->
+    <div id="feedback" class="mt-4 p-4 rounded-xl text-sm hidden font-medium transition-all"></div>
+
+    <!-- Solution Box -->
+    <div id="solution-box" class="mt-5 bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hidden">
+        <h3 class="text-lg font-bold text-blue-900 mb-3 flex items-center gap-2">
+            <span>📋</span> Vollständige Musterlösung:
+        </h3>
+        
+        <div id="solution-content">
+            <!-- Dynamic solution text rendered by JavaScript -->
+        </div>
+    </div>
+
+    <script>
+        
+        // Hauptbeweis: Primfaktorzerlegung (10 Schritte exakt nach Musterlösung)
+        var proofCardsDataV1 = [
+            { id: 1, text: "<strong>Widerspruchsbeweis für die Irrationalität von $\\sqrt{2}$</strong>" },
+            { id: 2, text: "<strong>Annahme:</strong> $\\sqrt{2}$ ist eine rationale Zahl." },
+            { id: 3, text: "<strong>Folgerung:</strong> Dann gibt es natürliche Zahlen $a$ und $b$, für die Folgendes gilt: $\\sqrt{2} = \\frac{a}{b}$." },
+            { id: 4, text: "<strong>Schritt 1 (Gleichung umformen):</strong> $a = \\sqrt{2} \\cdot b$" },
+            { id: 5, text: "Quadrieren liefert: $a^2 = 2 \\cdot b^2$" },
+            { id: 6, text: "<strong>Schritt 2 (Herbeiführen des Widerspruchs):</strong> Wir betrachten die Primfaktorzerlegungen der beiden Seiten der Gleichung $a^2 = 2 \\cdot b^2$." },
+            { id: 7, text: "Der Primfaktor $2$ kommt in $a^2$ und $b^2$ jeweils in <strong>gerader</strong> Anzahl vor." },
+            { id: 8, text: "Daher kommt der Primfaktor $2$ auf der <strong>linken Seite</strong> der Gleichung ($a^2$) in <strong>gerader</strong> Anzahl und auf der <strong>rechten Seite</strong> ($2 \\cdot b^2$) in <strong>ungerader</strong> Anzahl vor." },
+            { id: 9, text: "Das ist ein Widerspruch (zur Annahme bzw. Eindeutigkeit der Primfaktorzerlegung)." },
+            { id: 10, text: "Daher muss die Annahme falsch sein, d.h. <strong>$\\sqrt{2}$ ist irrational ($\\sqrt{2} \\notin \\mathbb{Q}$)</strong>." }
+        ];
+
+        // Bonusmaterial: Teilerfremdheit & Nenner (14 Schritte)
+        var proofCardsDataV2 = [
+            { id: 1, text: "<strong>Behauptung:</strong> $\\sqrt{2}$ ist keine rationale Zahl" },
+            { id: 2, text: "<strong>Beweis</strong> (Widerspruchsbeweis)" },
+            { id: 3, text: "<strong>Angenommen:</strong> $\\sqrt{2}\\in\\mathbb{Q}$" },
+            { id: 4, text: "d.h. $\\sqrt{2}=\\frac{p}{q}$ mit $p,q\\in\\mathbb{N}$" },
+            { id: 5, text: "Der Bruch sei vollständig gekürzt," },
+            { id: 6, text: "(p und q sind teilerfremd)" },
+            { id: 7, text: "d.h. p und q haben keinen gemeinsamen Teiler" },
+            { id: 8, text: "Da $\\sqrt{2}$ keine natürliche Zahl ist, muss $q\\ne1$ sein und damit ist $q^{2}\\ne1$" },
+            { id: 9, text: "Quadrieren beider Seiten der Gleichung" },
+            { id: 10, text: "$(\\sqrt{2})^{2}=\\left(\\frac{p}{q}\\right)^{2}\\rightarrow2=\\frac{p^{2}}{q^{2}}$" },
+            { id: 11, text: "Weil p und q teilerfremd sind, sind auch $p\\cdot p=p^{2}$ und $q\\cdot q=q^{2}$ teilerfremd" },
+            { id: 12, text: "Da $q^2 \\ne 1$ ist, ist der Bruch $\\frac{p^2}{q^2}$ keine natürliche Zahl ($\\frac{p^2}{q^2} \\notin \\mathbb{N}$)" },
+            { id: 13, text: "Aber $2$ ist eine natürliche Zahl ($2 \\in \\mathbb{N}$), womit die Gleichung $2 = \\frac{p^2}{q^2}$ widersprüchlich ist!" },
+            { id: 14, text: "Annahme war falsch, d.h. $\\sqrt{2}$ kann keine rationale Zahl sein" }
+        ];
+
+        var currentVariant = 1;
+        var proofCardsData = proofCardsDataV1;
+        var selectedCardId = null;
+
+        function switchVariant(v) {
+            currentVariant = v;
+            proofCardsData = (v === 1) ? proofCardsDataV1 : proofCardsDataV2;
+            
+            var tab1 = document.getElementById('tab-variant1');
+            var tab2 = document.getElementById('tab-variant2');
+
+            var activeStyle = 'px-4 py-2 text-xs md:text-sm font-semibold rounded-xl transition bg-blue-700 text-white shadow-sm flex items-center gap-1.5';
+            var inactiveStyle = 'px-4 py-2 text-xs md:text-sm font-semibold rounded-xl transition bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1.5';
+
+            tab1.className = (v === 1) ? activeStyle : inactiveStyle;
+            tab2.className = (v === 2) ? activeStyle : inactiveStyle;
+
+            updateSolutionContent();
+            initApp();
+        }
+
+        function createCardElement(card) {
+            var div = document.createElement('div');
+            div.className = 'puzzle-card';
+            div.id = 'card-' + card.id;
+            div.dataset.cardId = card.id;
+            div.draggable = true;
+            div.innerHTML = card.text;
+
+            // Desktop Drag & Drop
+            div.ondragstart = function(e) {
+                e.dataTransfer.setData('text/plain', card.id);
+                div.classList.add('dragging');
+            };
+            div.ondragend = function() {
+                div.classList.remove('dragging');
+            };
+
+            // Touch Drag Polyfill for iPad / Mobile Safari
+            setupTouchDrag(div);
+
+            // Tap / Click Event
+            div.onclick = function(e) {
+                if (div.dataset.wasDragged === 'true') {
+                    div.dataset.wasDragged = 'false';
+                    return;
+                }
+                e.stopPropagation();
+                handleCardClick(card.id);
+            };
+
+            return div;
+        }
+
+        function setupTouchDrag(cardEl) {
+            var ghostEl = null;
+            var startX = 0, startY = 0;
+            var isDragging = false;
+
+            cardEl.addEventListener('touchstart', function(e) {
+                var touch = e.touches[0];
+                startX = touch.clientX;
+                startY = touch.clientY;
+                cardEl.dataset.wasDragged = 'false';
+            }, { passive: true });
+
+            cardEl.addEventListener('touchmove', function(e) {
+                var touch = e.touches[0];
+                var moveX = Math.abs(touch.clientX - startX);
+                var moveY = Math.abs(touch.clientY - startY);
+
+                if (!isDragging && (moveX > 6 || moveY > 6)) {
+                    isDragging = true;
+                    cardEl.dataset.wasDragged = 'true';
+                    cardEl.classList.add('dragging');
+
+                    // Create floating touch ghost clone
+                    ghostEl = cardEl.cloneNode(true);
+                    ghostEl.style.position = 'fixed';
+                    ghostEl.style.pointerEvents = 'none';
+                    ghostEl.style.opacity = '0.88';
+                    ghostEl.style.zIndex = '1000';
+                    ghostEl.style.width = cardEl.offsetWidth + 'px';
+                    ghostEl.style.boxShadow = '0 10px 25px rgba(0,0,0,0.2)';
+                    document.body.appendChild(ghostEl);
+                }
+
+                if (isDragging && ghostEl) {
+                    if (e.cancelable) e.preventDefault();
+                    ghostEl.style.left = (touch.clientX - ghostEl.offsetWidth / 2) + 'px';
+                    ghostEl.style.top = (touch.clientY - ghostEl.offsetHeight / 2) + 'px';
+
+                    var elementUnder = document.elementFromPoint(touch.clientX, touch.clientY);
+                    document.querySelectorAll('.slot, #card-pool').forEach(function(el) { el.classList.remove('drag-over'); });
+                    var targetSlot = elementUnder ? (elementUnder.closest('.slot') || elementUnder.closest('#card-pool')) : null;
+                    if (targetSlot) {
+                        targetSlot.classList.add('drag-over');
+                    }
+                }
+            }, { passive: false });
+
+            cardEl.addEventListener('touchend', function(e) {
+                if (isDragging) {
+                    var touch = e.changedTouches[0];
+                    var elementUnder = document.elementFromPoint(touch.clientX, touch.clientY);
+                    var targetSlot = elementUnder ? elementUnder.closest('.slot') : null;
+                    var targetPool = elementUnder ? elementUnder.closest('#card-pool') : null;
+
+                    cardEl.classList.remove('dragging');
+                    document.querySelectorAll('.slot, #card-pool').forEach(function(el) { el.classList.remove('drag-over'); });
+
+                    if (ghostEl) {
+                        ghostEl.remove();
+                        ghostEl = null;
+                    }
+
+                    if (targetSlot) {
+                        var existingCard = targetSlot.querySelector('.puzzle-card');
+                        if (existingCard && existingCard !== cardEl) {
+                            document.getElementById('card-pool').appendChild(existingCard);
+                            existingCard.classList.remove('correct', 'wrong');
+                        }
+                        targetSlot.appendChild(cardEl);
+                        cardEl.classList.remove('selected', 'correct', 'wrong');
+                        updateCounts();
+                    } else if (targetPool) {
+                        document.getElementById('card-pool').appendChild(cardEl);
+                        cardEl.classList.remove('selected', 'correct', 'wrong');
+                        updateCounts();
+                    }
+
+                    isDragging = false;
+                    setTimeout(function() { cardEl.dataset.wasDragged = 'false'; }, 100);
+                }
+            });
+        }
+
+        function initApp() {
+            var poolEl = document.getElementById('card-pool');
+            var slotsEl = document.getElementById('target-slots');
+            
+            poolEl.innerHTML = '';
+            slotsEl.innerHTML = '';
+
+            var totalSteps = proofCardsData.length;
+
+            // Generate slots for active variant
+            for (var i = 1; i <= totalSteps; i++) {
+                var slot = document.createElement('div');
+                slot.className = 'slot flex flex-col justify-center';
+                slot.dataset.slotIndex = i;
+                slot.innerHTML = '<div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Schritt ' + i + '</div>';
+                slot.ondragover = allowDrop;
+                slot.ondrop = dropToSlot;
+                (function(step) {
+                    slot.onclick = function() { handleSlotClick(step); };
+                })(i);
+                slotsEl.appendChild(slot);
+            }
+
+            // Shuffle cards and populate card pool
+            var shuffled = shuffle(proofCardsData);
+            shuffled.forEach(function(card) {
+                var cardEl = createCardElement(card);
+                poolEl.appendChild(cardEl);
+            });
+
+            updateCounts();
+            hideFeedback();
+            triggerMathJax();
+        }
+
+        function shuffle(array) {
+            var arr = [...array];
+            for (var i = arr.length - 1; i > 0; i--) {
+                var j = Math.floor(Math.random() * (i + 1));
+                var temp = arr[i];
+                arr[i] = arr[j];
+                arr[j] = temp;
+            }
+            return arr;
+        }
+
+        function updateCounts() {
+            var totalSteps = proofCardsData.length;
+            var poolCards = document.querySelectorAll('#card-pool .puzzle-card').length;
+            var placedCards = totalSteps - poolCards;
+
+            document.getElementById('pool-count').textContent = poolCards + ' Karten';
+            document.getElementById('placed-count').textContent = placedCards + ' / ' + totalSteps + ' platziert';
+        }
+
+        function handleCardClick(cardId) {
+            var cardEl = document.getElementById('card-' + cardId);
+            if (!cardEl) return;
+            var currentSlot = cardEl.closest('.slot');
+
+            if (currentSlot) {
+                document.getElementById('card-pool').appendChild(cardEl);
+                cardEl.classList.remove('selected', 'correct', 'wrong');
+                if (selectedCardId === cardId) selectedCardId = null;
+                updateCounts();
+                return;
+            }
+
+            if (selectedCardId === cardId) {
+                cardEl.classList.remove('selected');
+                selectedCardId = null;
+            } else {
+                if (selectedCardId) {
+                    var prevCard = document.getElementById('card-' + selectedCardId);
+                    if (prevCard) prevCard.classList.remove('selected');
+                }
+                
+                var emptySlot = getFirstEmptySlot();
+                if (emptySlot) {
+                    emptySlot.appendChild(cardEl);
+                    cardEl.classList.remove('selected', 'correct', 'wrong');
+                    selectedCardId = null;
+                } else {
+                    selectedCardId = cardId;
+                    cardEl.classList.add('selected');
+                }
+            }
+            updateCounts();
+        }
+
+        function handleSlotClick(slotIndex) {
+            if (!selectedCardId) return;
+
+            var slotEl = document.querySelector('.slot[data-slot-index="' + slotIndex + '"]');
+            var cardEl = document.getElementById('card-' + selectedCardId);
+
+            if (slotEl && cardEl) {
+                var existingCard = slotEl.querySelector('.puzzle-card');
+                if (existingCard) {
+                    document.getElementById('card-pool').appendChild(existingCard);
+                    existingCard.classList.remove('selected', 'correct', 'wrong');
+                }
+
+                slotEl.appendChild(cardEl);
+                cardEl.classList.remove('selected', 'correct', 'wrong');
+                selectedCardId = null;
+                updateCounts();
+            }
+        }
+
+        function getFirstEmptySlot() {
+            var slots = document.querySelectorAll('.slot');
+            for (var i = 0; i < slots.length; i++) {
+                if (!slots[i].querySelector('.puzzle-card')) {
+                    return slots[i];
+                }
+            }
+            return null;
+        }
+
+        function allowDrop(e) {
+            e.preventDefault();
+            var slot = e.target.closest('.slot') || e.target.closest('#card-pool');
+            if (slot) slot.classList.add('drag-over');
+        }
+
+        function dropToSlot(e) {
+            e.preventDefault();
+            document.querySelectorAll('.slot, #card-pool').forEach(function(el) { el.classList.remove('drag-over'); });
+            
+            var cardId = e.dataTransfer.getData('text/plain');
+            var cardEl = document.getElementById('card-' + cardId);
+            var slot = e.target.closest('.slot');
+
+            if (slot && cardEl) {
+                var existingCard = slot.querySelector('.puzzle-card');
+                if (existingCard && existingCard !== cardEl) {
+                    document.getElementById('card-pool').appendChild(existingCard);
+                    existingCard.classList.remove('correct', 'wrong');
+                }
+
+                slot.appendChild(cardEl);
+                cardEl.classList.remove('selected', 'correct', 'wrong');
+                updateCounts();
+            }
+        }
+
+        function dropToPool(e) {
+            e.preventDefault();
+            document.querySelectorAll('.slot, #card-pool').forEach(function(el) { el.classList.remove('drag-over'); });
+            
+            var cardId = e.dataTransfer.getData('text/plain');
+            var cardEl = document.getElementById('card-' + cardId);
+            if (cardEl) {
+                document.getElementById('card-pool').appendChild(cardEl);
+                cardEl.classList.remove('selected', 'correct', 'wrong');
+                updateCounts();
+            }
+        }
+
+        function checkSolution() {
+            var correctCount = 0;
+            var totalPlaced = 0;
+            var totalSteps = proofCardsData.length;
+
+            for (var i = 1; i <= totalSteps; i++) {
+                var slot = document.querySelector('.slot[data-slot-index="' + i + '"]');
+                var card = slot ? slot.querySelector('.puzzle-card') : null;
+
+                if (card) {
+                    totalPlaced++;
+                    var cardId = parseInt(card.dataset.cardId);
+                    if (cardId === i) {
+                        card.classList.add('correct');
+                        card.classList.remove('wrong');
+                        correctCount++;
+                    } else {
+                        card.classList.add('wrong');
+                        card.classList.remove('correct');
+                    }
+                }
+            }
+
+            var feedbackEl = document.getElementById('feedback');
+            feedbackEl.classList.remove('hidden', 'bg-blue-50', 'text-blue-900', 'bg-green-50', 'text-green-900', 'bg-amber-50', 'text-amber-900');
+
+            if (correctCount === totalSteps) {
+                feedbackEl.classList.add('bg-green-50', 'text-green-900', 'border', 'border-green-200');
+                feedbackEl.innerHTML = '🎉 <strong>Ausgezeichnet!</strong> Du hast alle ' + totalSteps + ' Schritte des Beweises in die exakte mathematische Reihenfolge gebracht!';
+                
+                if (typeof confetti === 'function') {
+                    confetti({
+                        particleCount: 130,
+                        spread: 80,
+                        origin: { y: 0.6 }
+                    });
+                }
+            } else if (totalPlaced < totalSteps) {
+                feedbackEl.classList.add('bg-amber-50', 'text-amber-900', 'border', 'border-amber-200');
+                feedbackEl.innerHTML = '⚠️ Du hast <strong>' + totalPlaced + ' von ' + totalSteps + '</strong> Karten platziert. Platziere alle ' + totalSteps + ' Karten für eine vollständige Überprüfung (' + correctCount + ' derzeit an der richtigen Stelle).';
+            } else {
+                feedbackEl.classList.add('bg-amber-50', 'text-amber-900', 'border', 'border-amber-200');
+                feedbackEl.innerHTML = '🔍 <strong>' + correctCount + ' von ' + totalSteps + '</strong> Schritten stimmen bereits. Überprüfe die rot hervorgehobenen Karten!';
+            }
+            triggerMathJax();
+        }
+
+        function showHint() {
+            var feedbackEl = document.getElementById('feedback');
+            feedbackEl.classList.remove('hidden', 'bg-blue-50', 'text-blue-900', 'bg-green-50', 'text-green-900', 'bg-amber-50', 'text-amber-900');
+            feedbackEl.classList.add('bg-blue-50', 'text-blue-900', 'border', 'border-blue-200');
+
+            var totalSteps = proofCardsData.length;
+
+            for (var i = 1; i <= totalSteps; i++) {
+                var slot = document.querySelector('.slot[data-slot-index="' + i + '"]');
+                var card = slot ? slot.querySelector('.puzzle-card') : null;
+
+                if (!card) {
+                    feedbackEl.innerHTML = '💡 <strong>Sokratischer Tipp zu Schritt ' + i + ':</strong> ' + getStepHint(i);
+                    triggerMathJax();
+                    return;
+                }
+
+                var cardId = parseInt(card.dataset.cardId);
+                if (cardId !== i) {
+                    feedbackEl.innerHTML = '💡 <strong>Sokratischer Tipp zu Schritt ' + i + ':</strong> Die Karte bei Schritt ' + i + ' ist noch nicht ganz richtig. ' + getStepHint(i);
+                    triggerMathJax();
+                    return;
+                }
+            }
+
+            feedbackEl.classList.add('bg-green-50', 'text-green-900');
+            feedbackEl.innerHTML = '💡 Alle Karten stehen bereits perfekt an ihrer Position!';
+            triggerMathJax();
+        }
+
+        function getStepHint(step) {
+            if (currentVariant === 1) {
+                var hintsV1 = {
+                    1: "Formuliere am Anfang das Thema: Widerspruchsbeweis für die Irrationalität von $\\sqrt{2}$.",
+                    2: "Jeder indirekte Beweis beginnt mit der <strong>Annahme</strong> des Gegenteils.",
+                    3: "Was folgt aus der Annahme für die Darstellung von $\\sqrt{2}$ als Bruch mit $a, b \\in \\mathbb{N}$?",
+                    4: "Schritt 1: Löse die Gleichung $\\sqrt{2} = \\frac{a}{b}$ nach $a$ auf ($a = \\sqrt{2} \\cdot b$).",
+                    5: "Quadriere beide Seiten der Gleichung ($a^2 = 2 \\cdot b^2$).",
+                    6: "Schritt 2: Betrachte nun die Primfaktorzerlegungen der beiden Seiten der Gleichung $a^2 = 2 \\cdot b^2$.",
+                    7: "Wie oft kommt der Primfaktor $2$ in einer beliebigen Quadratzahl ($a^2$ bzw. $b^2$) vor? In **gerader** Anzahl.",
+                    8: "Vergleiche die Anzahl des Primfaktors $2$: Linke Seite ($a^2$) = **gerade**, rechte Seite ($2 \\cdot b^2$) = **ungerade**.",
+                    9: "Zu was führt dieser Unterschied zwischen linker und rechter Seite? Das ist ein Widerspruch zur Annahme!",
+                    10: "Schließe den Beweis ab: $\\sqrt{2}$ ist irrational ($\\sqrt{2} \\notin \\mathbb{Q}$)."
+                };
+                return hintsV1[step] || "Achte auf die logische Ursache-Wirkungskette.";
+            } else {
+                var hintsV2 = {
+                    1: "Formuliere am Anfang die mathematische <strong>Behauptung</strong>.",
+                    2: "Benenne nun die Art der Beweisführung: <strong>Beweis (Widerspruchsbeweis)</strong>.",
+                    3: "Formuliere den <strong>Widerspruchsansatz (Annahme)</strong>: $\\sqrt{2} \\in \\mathbb{Q}$.",
+                    4: "Schreibe die Definition einer rationalen Zahl als Bruch auf: $d.h. \\sqrt{2} = \\frac{p}{q}$ mit $p,q \\in \\mathbb{N}$.",
+                    5: "Welche grundlegende Bedingung stellen wir an den Bruch? <strong>Der Bruch sei vollständig gekürzt,</strong>",
+                    6: "Welches mathematische Fachwort drückt das gekürzte Verhältnis aus? <strong>(p und q sind teilerfremd)</strong>",
+                    7: "Erkläre genauer, was teilerfremd bedeutet: <strong>d.h. p und q haben keinen gemeinsamen Teiler</strong>",
+                    8: "Welche Eigenschaft hat der Nenner $q$, da $\\sqrt{2}$ keine natürliche Zahl ist?",
+                    9: "Welche algebraische Umformung folgt nun auf beiden Seiten der Gleichung?",
+                    10: "Welche mathematische Gleichung ergibt sich nach dem Quadrieren beider Seiten?",
+                    11: "Was folgt für die Quadrate $p^2$ und $q^2$, wenn $p$ und $q$ teilerfremd sind?",
+                    12: "Warum stellt der Bruch $\\frac{p^2}{q^2}$ keine natürliche Zahl dar, wenn $p^2, q^2$ teilerfremd sind und $q^2 \\ne 1$ gilt?",
+                    13: "Vergleiche die beiden Seiten der Gleichung $2 = \\frac{p^2}{q^2}$: Welche Zahlenart steht links ($2 \\in \\mathbb{N}$), und wo liegt der Widerspruch?",
+                    14: "Formuliere zum Schluss die <strong>Schlussfolgerung</strong> aus dem aufgetretenen Widerspruch."
+                };
+                return hintsV2[step] || "Achte auf die Reihenfolge von Annahme, Umformung und Widerspruch.";
+            }
+        }
+
+        function updateSolutionContent() {
+            var container = document.getElementById('solution-content');
+            if (currentVariant === 1) {
+                container.innerHTML = 
+                    '<h4 class="font-bold text-slate-800 text-sm mb-2 border-b pb-1">Hauptbeweis: Über Primfaktorzerlegung (Exakt nach Musterlösung)</h4>' +
+                    '<ol class="list-decimal pl-6 space-y-1.5 text-slate-700 text-xs md:text-sm leading-relaxed">' +
+                        '<li><strong>Widerspruchsbeweis für die Irrationalität von $\\sqrt{2}$</strong></li>' +
+                        '<li><strong>Annahme:</strong> $\\sqrt{2}$ ist eine rationale Zahl.</li>' +
+                        '<li><strong>Folgerung:</strong> Dann gibt es natürliche Zahlen $a$ und $b$, für die Folgendes gilt: $\\sqrt{2} = \\frac{a}{b}$.</li>' +
+                        '<li><strong>Schritt 1 (Gleichung umformen):</strong> $a = \\sqrt{2} \\cdot b$</li>' +
+                        '<li>Quadrieren liefert: $a^2 = 2 \\cdot b^2$</li>' +
+                        '<li><strong>Schritt 2 (Herbeiführen des Widerspruchs):</strong> Wir betrachten die Primfaktorzerlegungen der beiden Seiten der Gleichung $a^2 = 2 \\cdot b^2$.</li>' +
+                        '<li>Der Primfaktor $2$ kommt in $a^2$ und $b^2$ jeweils in <strong>gerader</strong> Anzahl vor.</li>' +
+                        '<li>Daher kommt der Primfaktor $2$ auf der <strong>linken Seite</strong> der Gleichung ($a^2$) in <strong>gerader</strong> Anzahl und auf der <strong>rechten Seite</strong> ($2 \\cdot b^2$) in <strong>ungerader</strong> Anzahl vor.</li>' +
+                        '<li>Das ist ein Widerspruch (zur Annahme / Eindeutigkeit der Primfaktorzerlegung).</li>' +
+                        '<li>Daher muss die Annahme falsch sein, d.h. <strong>$\\sqrt{2}$ ist irrational ($\\sqrt{2} \\notin \\mathbb{Q}$)</strong>.</li>' +
+                    '</ol>';
+            } else {
+                container.innerHTML = 
+                    '<h4 class="font-bold text-slate-800 text-sm mb-2 border-b pb-1">Bonusmaterial: Teilerfremdheit & Nenner (14 Schritte)</h4>' +
+                    '<ol class="list-decimal pl-6 space-y-1.5 text-slate-700 text-xs md:text-sm leading-relaxed">' +
+                        '<li><strong>Behauptung:</strong> $\\sqrt{2}$ ist keine rationale Zahl</li>' +
+                        '<li><strong>Beweis</strong> (Widerspruchsbeweis)</li>' +
+                        '<li><strong>Angenommen:</strong> $\\sqrt{2}\\in\\mathbb{Q}$</li>' +
+                        '<li>d.h. $\\sqrt{2}=\\frac{p}{q}$ mit $p,q\\in\\mathbb{N}$</li>' +
+                        '<li>Der Bruch sei vollständig gekürzt,</li>' +
+                        '<li>(p und q sind teilerfremd)</li>' +
+                        '<li>d.h. p und q haben keinen gemeinsamen Teiler</li>' +
+                        '<li>Da $\\sqrt{2}$ keine natürliche Zahl ist, muss $q\\ne1$ sein und damit ist $q^{2}\\ne1$</li>' +
+                        '<li>Quadrieren beider Seiten der Gleichung</li>' +
+                        '<li>$(\\sqrt{2})^{2}=\\left(\\frac{p}{q}\\right)^{2}\\rightarrow2=\\frac{p^{2}}{q^{2}}$</li>' +
+                        '<li>Weil p und q teilerfremd sind, sind auch $p\\cdot p=p^{2}$ und $q\\cdot q=q^{2}$ teilerfremd</li>' +
+                        '<li>Da $q^2 \\ne 1$ ist, ist der Bruch $\\frac{p^2}{q^2}$ keine natürliche Zahl ($\\frac{p^2}{q^2} \\notin \\mathbb{N}$)</li>' +
+                        '<li>Aber $2$ ist eine natürliche Zahl ($2 \\in \\mathbb{N}$), womit die Gleichung $2 = \\frac{p^2}{q^2}$ widersprüchlich ist!</li>' +
+                        '<li>Annahme war falsch, d.h. $\\sqrt{2}$ kann keine rationale Zahl sein</li>' +
+                    '</ol>';
+            }
+            triggerMathJax();
+        }
+
+        function resetPuzzle() {
+            initApp();
+        }
+
+        function hideFeedback() {
+            var feedbackEl = document.getElementById('feedback');
+            if (feedbackEl) {
+                feedbackEl.classList.add('hidden');
+                feedbackEl.innerHTML = '';
+            }
+        }
+
+        function toggleSolution() {
+            var solBox = document.getElementById('solution-box');
+            if (solBox) {
+                solBox.classList.toggle('hidden');
+            }
+            triggerMathJax();
+        }
+
+        function triggerMathJax() {
+            if (window.MathJax && window.MathJax.typesetPromise) {
+                window.MathJax.typesetPromise();
+            }
+        }
+
+        window.onload = function() {
+            switchVariant(1);
+        };
+    </script>
+</body>
+</html>
